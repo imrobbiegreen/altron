@@ -4,19 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Altron — Ideas</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+  <link href="../dist/styles.css" rel="stylesheet" type="text/css" />
+  <script src="../vendor/matter.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style type="text/tailwindcss">
-    @theme {
-      --font-sans: 'Inter', sans-serif;
-    }
-  </style>
   <style>
     html, body { height: 100%; overflow: hidden; }
     .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
@@ -169,7 +161,10 @@
           <li><a class="nav-item" href="braindump.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Brain Dump</a></li>
         </ul>
       </nav>
-      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">v0.1 prototype</div>
+      <div class="p-4 border-t border-base-content/10">
+        <div class="text-xs text-base-content/50 mb-2">v1.0</div>
+        <button id="clear-data-btn" class="btn btn-xs btn-outline btn-error w-full" style="display:none" onclick="clearAllData()">Clear Sample Data</button>
+      </div>
     </aside>
 
     <main class="flex-1 flex flex-col overflow-hidden">
@@ -271,34 +266,20 @@
   </div>
 
   <script>
-    let ideas = [
-      { id: 1, name: 'Habit tracker with streaks', notes: 'Like GitHub contribution graph but for daily habits.', x: 200, y: 160 },
-      { id: 2, name: 'Neighborhood tool library', notes: 'App to share power tools with neighbors.', x: 520, y: 100 },
-      { id: 3, name: 'Font pairing generator', notes: 'AI-assisted font pairing suggestions with live preview.', x: 380, y: 340 },
-      { id: 4, name: 'Meal prep planner', notes: 'Weekly meal planner that generates a grocery list.', x: 120, y: 450 },
-      { id: 5, name: 'Local event aggregator', notes: 'Scrape local venues into a single feed.', x: 700, y: 280 },
-      { id: 6, name: 'Bookmark manager', notes: 'Save URLs with auto-generated screenshots and summaries.', x: 550, y: 500 },
-      { id: 7, name: 'CLI pomodoro timer', notes: 'Terminal-based pomodoro with desktop notifications.', x: 900, y: 150 },
-      { id: 8, name: 'Spotify playlist archiver', notes: 'Snapshot playlists weekly to preserve songs.', x: 850, y: 420 },
-      { id: 9, name: 'Personal API', notes: 'Single API that exposes data from all personal projects.', x: 180, y: 680 },
-      { id: 10, name: 'Home dashboard', notes: 'Wall-mounted display: weather, calendar, bus times.', x: 650, y: 650 },
-    ];
+    let ideas = [];
+    let images = [];
+    let connections = [];
 
-    let images = [
-      { id: 11, url: 'https://picsum.photos/seed/coding/300/200', label: 'Coding setup inspo', x: 1050, y: 200, width: 200 },
-      { id: 12, url: 'https://picsum.photos/seed/uxdesign/300/200', label: 'UX wireframe ref', x: 450, y: 620, width: 200 },
-    ];
+    async function loadData() {
+      ideas = await window.api.ideas.getAll();
+      images = await window.api.ideas.getImages();
+      const rawConns = await window.api.ideas.getConnections();
+      connections = rawConns.map(c => ({
+        from: c.from_id, fromSide: c.from_side,
+        to: c.to_id, toSide: c.to_side
+      }));
+    }
 
-    let connections = [
-      { from: 1, fromSide: 'right', to: 3, toSide: 'left' },
-      { from: 4, fromSide: 'right', to: 3, toSide: 'bottom' },
-      { from: 9, fromSide: 'top', to: 4, toSide: 'bottom' },
-      { from: 7, fromSide: 'bottom', to: 5, toSide: 'top' },
-      { from: 11, fromSide: 'left', to: 7, toSide: 'right' },
-      { from: 12, fromSide: 'top', to: 6, toSide: 'bottom' },
-    ];
-
-    let nextId = 13;
     let editingId = null;
     let editingImageId = null;
     let dragState = null;
@@ -466,9 +447,10 @@
         hitPath.setAttribute('stroke', 'transparent');
         hitPath.setAttribute('stroke-width', '14');
         hitPath.setAttribute('class', 'wire-hit');
-        hitPath.addEventListener('click', (e) => {
+        hitPath.addEventListener('click', async (e) => {
           e.stopPropagation();
-          connections.splice(i, 1);
+          await window.api.ideas.deleteConnection(conn.from, conn.to);
+          await loadData();
           updateCardScales();
           renderWires();
           startPhysics();
@@ -616,16 +598,28 @@
       }
     });
 
-    document.addEventListener('mouseup', (e) => {
+    document.addEventListener('mouseup', async (e) => {
       if (dragState) {
-        const body = matterBodies[dragState.id];
+        const draggedId = dragState.id;
+        const node = findNode(draggedId);
+        const body = matterBodies[draggedId];
         if (body) {
           Body.setStatic(body, false);
           Body.setVelocity(body, { x: 0, y: 0 });
         }
-        const card = getNodeCard(dragState.id);
+        const card = getNodeCard(draggedId);
         if (card) card.classList.remove('dragging');
         dragState = null;
+        // Persist position on mouseup
+        if (node) {
+          const newX = Math.round(node.x);
+          const newY = Math.round(node.y);
+          if (ideas.some(i => i.id === draggedId)) {
+            await window.api.ideas.update(draggedId, { x: newX, y: newY });
+          } else if (images.some(i => i.id === draggedId)) {
+            await window.api.ideas.updateImage(draggedId, { x: newX, y: newY });
+          }
+        }
       }
 
       if (wireState) {
@@ -640,7 +634,8 @@
               (c.from === toId && c.to === wireState.fromId)
             );
             if (!exists) {
-              connections.push({ from: wireState.fromId, fromSide: wireState.fromSide, to: toId, toSide: toSide });
+              await window.api.ideas.createConnection({ from: wireState.fromId, fromSide: wireState.fromSide, to: toId, toSide: toSide });
+              await loadData();
               updateCardScales();
               renderWires();
               startPhysics();
@@ -708,26 +703,28 @@
       editingId = null;
     }
 
-    function saveIdea() {
+    async function saveIdea() {
       const name = $('#modal-name').value.trim();
       if (!name) return;
       const notes = $('#modal-notes').value.trim();
       if (editingId) {
-        const idea = ideas.find(i => i.id === editingId);
-        idea.name = name;
-        idea.notes = notes;
+        await window.api.ideas.update(editingId, { name, notes });
+        await loadData();
       } else {
         const modal = $('#idea-modal');
-        ideas.push({ id: nextId++, name, notes, x: parseInt(modal.dataset.spawnX) || 300, y: parseInt(modal.dataset.spawnY) || 300 });
+        const x = parseInt(modal.dataset.spawnX) || 300;
+        const y = parseInt(modal.dataset.spawnY) || 300;
+        const newIdea = await window.api.ideas.create({ name, notes, x, y });
+        await loadData();
       }
       closeIdeaModal();
       renderCards();
     }
 
-    function deleteIdea() {
+    async function deleteIdea() {
       if (!editingId) return;
-      ideas = ideas.filter(i => i.id !== editingId);
-      connections = connections.filter(c => c.from !== editingId && c.to !== editingId);
+      await window.api.ideas.delete(editingId);
+      await loadData();
       closeIdeaModal();
       renderCards();
     }
@@ -767,26 +764,32 @@
       editingImageId = null;
     }
 
-    function saveImage() {
-      const url = $('#img-modal-url').value.trim();
+    async function saveImage() {
+      let url = $('#img-modal-url').value.trim();
       if (!url) return;
+      if (url.startsWith('data:image/')) {
+        const saved = await window.api.files.saveImage(url);
+        if (saved) url = saved;
+      }
       const label = $('#img-modal-label').value.trim();
       if (editingImageId) {
-        const img = images.find(i => i.id === editingImageId);
-        img.url = url;
-        img.label = label;
+        await window.api.ideas.updateImage(editingImageId, { url, label });
+        await loadData();
       } else {
         const modal = $('#image-modal');
-        images.push({ id: nextId++, url, label, x: parseInt(modal.dataset.spawnX) || 300, y: parseInt(modal.dataset.spawnY) || 300, width: 200 });
+        const x = parseInt(modal.dataset.spawnX) || 300;
+        const y = parseInt(modal.dataset.spawnY) || 300;
+        const newImg = await window.api.ideas.createImage({ url, label, x, y, width: 200 });
+        await loadData();
       }
       closeImageModal();
       renderCards();
     }
 
-    function deleteImage() {
+    async function deleteImage() {
       if (!editingImageId) return;
-      images = images.filter(i => i.id !== editingImageId);
-      connections = connections.filter(c => c.from !== editingImageId && c.to !== editingImageId);
+      await window.api.ideas.deleteImage(editingImageId);
+      await loadData();
       closeImageModal();
       renderCards();
     }
@@ -836,8 +839,27 @@
     }
 
     applyTransform();
-    renderCards();
-    startPhysics();
+    loadData().then(() => {
+      renderCards();
+      startPhysics();
+    });
   </script>
+<script>
+    // Clear sample data button logic
+    async function clearAllData() {
+      if (!confirm("This will delete ALL data (tasks, bills, notes, etc). Are you sure?")) return;
+      await window.api.seed.clearAll();
+      document.getElementById("clear-data-btn").style.display = "none";
+      location.reload();
+    }
+    // Show button if sample data has not been cleared
+    (async () => {
+      const cleared = await window.api.settings.get("sample_data_cleared");
+      if (!cleared) {
+        const btn = document.getElementById("clear-data-btn");
+        if (btn) btn.style.display = "";
+      }
+    })();
+    </script>
 </body>
 </html>

@@ -4,18 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Altron — Leisure</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="../dist/styles.css" rel="stylesheet" type="text/css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style type="text/tailwindcss">
-    @theme {
-      --font-sans: 'Inter', sans-serif;
-    }
-  </style>
   <style>
     html, body { height: 100%; overflow: hidden; }
     .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
@@ -96,8 +88,9 @@
           </li>
         </ul>
       </nav>
-      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">
-        v0.1 prototype
+      <div class="p-4 border-t border-base-content/10">
+        <div class="text-xs text-base-content/50 mb-2">v1.0</div>
+        <button id="clear-data-btn" class="btn btn-xs btn-outline btn-error w-full" style="display:none" onclick="clearAllData()">Clear Sample Data</button>
       </div>
     </aside>
 
@@ -221,28 +214,12 @@
 
     const CATEGORY_ORDER = ['movie', 'show', 'book', 'game', 'youtube', 'other'];
 
-    let items = [
-      { id: 1,  type: 'movie', name: 'Dune: Part Two',         cover: 'https://image.tmdb.org/t/p/w400/8b8R8l88Qje9dn9OE8PY05Nez7C.jpg', link: 'https://www.imdb.com/title/tt15239678/', notes: 'Sequel to Dune. Heard the visuals are incredible.', interest: 5 },
-      { id: 2,  type: 'movie', name: 'The Brutalist',          cover: 'https://image.tmdb.org/t/p/w400/zp5AEgWMFMmaBHiMfBxgiHOjIkv.jpg', link: 'https://www.imdb.com/title/tt22263560/', notes: 'Adrien Brody. Architecture drama. 3.5 hours.',         interest: 4 },
-      { id: 3,  type: 'movie', name: 'Past Lives',             cover: 'https://image.tmdb.org/t/p/w400/k3waqVXSnvCDWnHGQ0FcnWrGcSn.jpg', link: 'https://www.imdb.com/title/tt13238346/', notes: 'A24 romance. Very well reviewed.',                     interest: 3 },
-      { id: 4,  type: 'show',  name: 'Severance',              cover: 'https://image.tmdb.org/t/p/w400/pEAlFBME5EXEyCZ9kaJnspjMsAp.jpg', link: 'https://tv.apple.com/show/severance', notes: 'Season 2 just dropped. Need to catch up.', interest: 5 },
-      { id: 5,  type: 'show',  name: 'Shogun',                 cover: 'https://image.tmdb.org/t/p/w400/7O4iVfOMQmdCSxhOg1WnzG1AgYT.jpg', link: 'https://www.imdb.com/title/tt2788316/', notes: 'Historical epic. Everyone raving about it.', interest: 4 },
-      { id: 6,  type: 'show',  name: 'The Bear',               cover: 'https://image.tmdb.org/t/p/w400/sHFlxaVRzOlEazIBqvIxmQGFBBH.jpg', link: 'https://www.imdb.com/title/tt14452776/', notes: 'Kitchen drama. Stressful but good.',      interest: 3 },
-      { id: 7,  type: 'show',  name: 'Fallout',                cover: 'https://image.tmdb.org/t/p/w400/AnsSKR4SPG3UmOZnfEkEaIxQBGw.jpg', link: 'https://www.imdb.com/title/tt12637874/', notes: 'Post-apocalyptic. Based on the games.',   interest: 4 },
-      { id: 8,  type: 'book',  name: 'Project Hail Mary',      cover: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1597695864i/54493401.jpg', link: 'https://www.goodreads.com/book/show/54493401', notes: 'Andy Weir sci-fi. Heard it\'s amazing.', interest: 5 },
-      { id: 9,  type: 'book',  name: 'Tomorrow, and Tomorrow, and Tomorrow', cover: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1651838581i/58784475.jpg', link: 'https://www.goodreads.com/book/show/58784475', notes: 'About game developers. Beautifully written.', interest: 4 },
-      { id: 10, type: 'book',  name: 'The Three-Body Problem', cover: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1415428227i/20518872.jpg', link: 'https://www.goodreads.com/book/show/20518872', notes: 'Hard sci-fi. Chinese literature.', interest: 3 },
-      { id: 11, type: 'game',  name: 'Elden Ring',             cover: 'https://image.api.playstation.com/vulcan/ap/rnd/202110/2000/aGhopp3MHppi7kooGE2Dtt8C.jpg', link: 'https://store.steampowered.com/app/1245620', notes: 'FromSoftware open-world RPG. Massive.',  interest: 5 },
-      { id: 12, type: 'game',  name: 'Baldur\'s Gate 3',       cover: 'https://image.api.playstation.com/vulcan/ap/rnd/202302/2321/3098481c9164bb5f33069b37e49fba1a572ceab7f5765204.jpg', link: 'https://store.steampowered.com/app/1086940', notes: 'D&D RPG. Apparently outstanding.', interest: 4 },
-      { id: 13, type: 'game',    name: 'Hades II',               cover: 'https://image.api.playstation.com/vulcan/ap/rnd/202407/0218/0a0bdab41090c1085b1c4b54a77634f40add426bac195bed.jpg', link: 'https://store.steampowered.com/app/1145350', notes: 'Roguelike sequel. Early access.',       interest: 3 },
-      { id: 14, type: 'youtube', name: 'The Art of Code',        cover: 'https://img.youtube.com/vi/6avJHaC3C2U/maxresdefault.jpg', link: 'https://www.youtube.com/watch?v=6avJHaC3C2U', notes: 'Dylan Beattie. Creative coding talk — quines, fractals, rockstar.', interest: 5 },
-      { id: 15, type: 'youtube', name: 'Designing for the Web\'s Next Layer', cover: 'https://img.youtube.com/vi/K2QBdEWfPgM/maxresdefault.jpg', link: 'https://www.youtube.com/watch?v=K2QBdEWfPgM', notes: 'Great talk on spatial computing and web design.', interest: 4 },
-      { id: 16, type: 'youtube', name: 'The Genius Behind F1 Aerodynamics', cover: 'https://img.youtube.com/vi/MljngrXNmwY/maxresdefault.jpg', link: 'https://www.youtube.com/watch?v=MljngrXNmwY', notes: 'Engineering Explained. Deep dive into downforce.', interest: 4 },
-      { id: 17, type: 'youtube', name: 'How One Line of Code Almost Destroyed the Internet', cover: 'https://img.youtube.com/vi/y73hyMP1v-o/maxresdefault.jpg', link: 'https://www.youtube.com/watch?v=y73hyMP1v-o', notes: 'Fireship. Left-pad incident breakdown.',       interest: 3 },
-      { id: 18, type: 'youtube', name: 'Why Cities Are Broke',   cover: 'https://img.youtube.com/vi/7IsMeKl-Sv0/maxresdefault.jpg', link: 'https://www.youtube.com/watch?v=7IsMeKl-Sv0', notes: 'Not Just Bikes. Urban planning and fiscal sustainability.', interest: 5 },
-    ];
+    let items = [];
 
-    let nextId = 19;
+    async function loadData() {
+      items = await window.api.leisure.getAll();
+    }
+
     let activeItemId = null;
     let editingId = null;
 
@@ -380,7 +357,7 @@
       editingId = null;
     }
 
-    function saveItem() {
+    async function saveItem() {
       const name = document.getElementById('form-name').value.trim();
       if (!name) return;
 
@@ -394,24 +371,42 @@
       };
 
       if (editingId) {
-        const item = items.find(i => i.id === editingId);
-        if (item) Object.assign(item, data);
+        await window.api.leisure.update(editingId, data);
       } else {
-        items.push({ id: nextId++, ...data });
+        const newItem = await window.api.leisure.create(data);
       }
 
       closeFormModal();
+      await loadData();
       render();
     }
 
-    function deleteItem() {
+    async function deleteItem() {
       if (!activeItemId) return;
-      items = items.filter(i => i.id !== activeItemId);
+      await window.api.leisure.delete(activeItemId);
       closeDetailModal();
+      await loadData();
       render();
     }
 
-    render();
+    loadData().then(() => render());
   </script>
+<script>
+    // Clear sample data button logic
+    async function clearAllData() {
+      if (!confirm("This will delete ALL data (tasks, bills, notes, etc). Are you sure?")) return;
+      await window.api.seed.clearAll();
+      document.getElementById("clear-data-btn").style.display = "none";
+      location.reload();
+    }
+    // Show button if sample data has not been cleared
+    (async () => {
+      const cleared = await window.api.settings.get("sample_data_cleared");
+      if (!cleared) {
+        const btn = document.getElementById("clear-data-btn");
+        if (btn) btn.style.display = "";
+      }
+    })();
+    </script>
 </body>
 </html>

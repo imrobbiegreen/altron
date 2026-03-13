@@ -4,18 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Altron — Spending</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="../dist/styles.css" rel="stylesheet" type="text/css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style type="text/tailwindcss">
-    @theme {
-      --font-sans: 'Inter', sans-serif;
-    }
-  </style>
   <style>
     html, body { height: 100%; overflow: hidden; }
     .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
@@ -47,7 +39,10 @@
           <li><a class="nav-item" href="braindump.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Brain Dump</a></li>
         </ul>
       </nav>
-      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">v0.1 prototype</div>
+      <div class="p-4 border-t border-base-content/10">
+        <div class="text-xs text-base-content/50 mb-2">v1.0</div>
+        <button id="clear-data-btn" class="btn btn-xs btn-outline btn-error w-full" style="display:none" onclick="clearAllData()">Clear Sample Data</button>
+      </div>
     </aside>
 
     <main class="flex-1 flex flex-col overflow-hidden">
@@ -75,40 +70,11 @@
   </div>
 
   <script>
-    let transactions = [
-      { id: 1,  name: 'Morning coffee',      amount: 5.50,   date: '2026-03-12' },
-      { id: 2,  name: 'Grocery run',          amount: 67.23,  date: '2026-03-12' },
-      { id: 3,  name: 'Gas station',          amount: 48.00,  date: '2026-03-12' },
-      { id: 4,  name: 'Lunch with team',      amount: 18.75,  date: '2026-03-11' },
-      { id: 5,  name: 'Amazon order',         amount: 34.99,  date: '2026-03-11' },
-      { id: 6,  name: 'Parking meter',        amount: 3.00,   date: '2026-03-11' },
-      { id: 7,  name: 'Dry cleaning',         amount: 22.00,  date: '2026-03-11' },
-      { id: 8,  name: 'Coffee beans',         amount: 16.50,  date: '2026-03-10' },
-      { id: 9,  name: 'Uber ride',            amount: 12.40,  date: '2026-03-10' },
-      { id: 10, name: 'Pharmacy',             amount: 8.99,   date: '2026-03-10' },
-      { id: 11, name: 'Movie tickets',        amount: 28.00,  date: '2026-03-09' },
-      { id: 12, name: 'Popcorn & drinks',     amount: 14.50,  date: '2026-03-09' },
-      { id: 13, name: 'Hardware store',        amount: 45.67,  date: '2026-03-08' },
-      { id: 14, name: 'Takeout dinner',       amount: 32.10,  date: '2026-03-08' },
-      { id: 15, name: 'Dog food',             amount: 54.99,  date: '2026-03-07' },
-      { id: 16, name: 'Vet visit copay',      amount: 35.00,  date: '2026-03-07' },
-      { id: 17, name: 'Bookstore',            amount: 19.95,  date: '2026-03-06' },
-      { id: 18, name: 'Smoothie',             amount: 8.50,   date: '2026-03-06' },
-      { id: 19, name: 'Online course',        amount: 29.99,  date: '2026-03-05' },
-      { id: 20, name: 'Lunch burrito',        amount: 11.25,  date: '2026-03-05' },
-      { id: 21, name: 'Target run',           amount: 73.42,  date: '2026-03-04' },
-      { id: 22, name: 'Coffee',               amount: 5.50,   date: '2026-03-04' },
-      { id: 23, name: 'Haircut',              amount: 40.00,  date: '2026-03-03' },
-      { id: 24, name: 'Spotify merch',        amount: 24.99,  date: '2026-03-03' },
-      { id: 25, name: 'Farmer\'s market',     amount: 31.00,  date: '2026-03-02' },
-      { id: 26, name: 'Wine',                 amount: 18.00,  date: '2026-03-02' },
-      { id: 27, name: 'Brunch',               amount: 26.50,  date: '2026-03-01' },
-      { id: 28, name: 'Rideshare',            amount: 9.80,   date: '2026-03-01' },
-      { id: 29, name: 'Plant nursery',        amount: 22.00,  date: '2026-02-28' },
-      { id: 30, name: 'Dinner out',           amount: 55.00,  date: '2026-02-27' },
-    ];
+    let transactions = [];
 
-    let nextId = 31;
+    async function loadData() {
+      transactions = await window.api.transactions.getAll();
+    }
     const DAY_COUNT = 14;
     const DAYS = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
 
@@ -226,11 +192,12 @@
       const amountInput = trigger.querySelector('#inline-amount');
       nameInput.focus();
 
-      function save() {
+      async function save() {
         const name = nameInput.value.trim();
         const amount = parseFloat(amountInput.value);
         if (name && amount > 0) {
-          transactions.push({ id: nextId++, name, amount, date });
+          await window.api.transactions.create({ name, amount, date });
+          await loadData();
           render();
         } else {
           render();
@@ -251,7 +218,24 @@
       amountInput.addEventListener('blur', () => { setTimeout(save, 150); });
     }
 
-    render();
+    loadData().then(() => render());
   </script>
+<script>
+    // Clear sample data button logic
+    async function clearAllData() {
+      if (!confirm("This will delete ALL data (tasks, bills, notes, etc). Are you sure?")) return;
+      await window.api.seed.clearAll();
+      document.getElementById("clear-data-btn").style.display = "none";
+      location.reload();
+    }
+    // Show button if sample data has not been cleared
+    (async () => {
+      const cleared = await window.api.settings.get("sample_data_cleared");
+      if (!cleared) {
+        const btn = document.getElementById("clear-data-btn");
+        if (btn) btn.style.display = "";
+      }
+    })();
+    </script>
 </body>
 </html>

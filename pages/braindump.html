@@ -4,18 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Altron — Brain Dump</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="../dist/styles.css" rel="stylesheet" type="text/css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style type="text/tailwindcss">
-    @theme {
-      --font-sans: 'Inter', sans-serif;
-    }
-  </style>
   <style>
     html, body { height: 100%; overflow: hidden; }
     .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
@@ -125,7 +117,10 @@
           <li><a class="nav-item active font-medium" href="braindump.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Brain Dump</a></li>
         </ul>
       </nav>
-      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">v0.1 prototype</div>
+      <div class="p-4 border-t border-base-content/10">
+        <div class="text-xs text-base-content/50 mb-2">v1.0</div>
+        <button id="clear-data-btn" class="btn btn-xs btn-outline btn-error w-full" style="display:none" onclick="clearAllData()">Clear Sample Data</button>
+      </div>
     </aside>
 
     <main class="flex-1 flex flex-col overflow-hidden">
@@ -297,20 +292,11 @@
     const COLORS = ['amber','pink','blue','green','purple'];
     function randomColor() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
 
-    let notes = [
-      { id: 1, type: 'text', title: 'App architecture thoughts', body: 'Consider moving to a micro-frontend approach. Each team owns a slice of the UI. Shared design system via npm package.', color: 'amber', x: 180, y: 120 },
-      { id: 2, type: 'checklist', title: 'Weekend errands', items: [{text:'Groceries',done:true},{text:'Pick up dry cleaning',done:false},{text:'Return library books',done:false},{text:'Oil change',done:true}], color: 'pink', x: 520, y: 100 },
-      { id: 3, type: 'text', title: 'Book recommendation', body: 'Someone at lunch mentioned "Designing Data-Intensive Applications" by Martin Kleppmann. Supposed to be great for understanding distributed systems.', color: 'blue', x: 200, y: 400 },
-      { id: 4, type: 'image', url: 'https://picsum.photos/seed/whiteboard/400/300', caption: 'Whiteboard sketch from standup', color: 'green', x: 850, y: 120 },
-      { id: 5, type: 'link', url: 'https://every-layout.dev', title: 'Every Layout', description: 'Relearn CSS layout — composable, resilient patterns.', color: 'purple', x: 540, y: 380 },
-      { id: 6, type: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', color: 'amber', x: 880, y: 420 },
-      { id: 7, type: 'headline', text: 'Work Stuff', x: 140, y: 50 },
-      { id: 8, type: 'headline', text: 'Personal', x: 140, y: 330 },
-      { id: 9, type: 'checklist', title: 'Blog post outline', items: [{text:'Intro hook',done:true},{text:'Problem statement',done:true},{text:'Solution walkthrough',done:false},{text:'Code examples',done:false},{text:'Conclusion + CTA',done:false}], color: 'green', x: 530, y: 560 },
-      { id: 10, type: 'link', url: 'https://github.com/features/copilot', title: 'GitHub Copilot', description: 'AI pair programming tool — try it on the side project?', color: 'blue', x: 180, y: 560 },
-    ];
+    let notes = [];
 
-    let nextId = 11;
+    async function loadData() {
+      notes = await window.api.braindump.getAll();
+    }
     let editingId = null;
     let editingType = null;
     let selectedColor = 'amber';
@@ -470,10 +456,12 @@
 
     // --- Toggle Checklist ---
 
-    function toggleCheck(noteId, itemIdx, checked) {
+    async function toggleCheck(noteId, itemIdx, checked) {
       const note = notes.find(n => n.id === noteId);
-      if (!note) return;
-      note.items[itemIdx].done = checked;
+      if (!note || !note.items[itemIdx]) return;
+      const item = note.items[itemIdx];
+      await window.api.braindump.updateChecklistItem(item.id, !item.done);
+      await loadData();
       renderCards();
     }
 
@@ -498,10 +486,16 @@
       }
     });
 
-    document.addEventListener('mouseup', () => {
+    document.addEventListener('mouseup', async () => {
       if (dragState) {
         const el = document.querySelector(`[data-id="${dragState.id}"]`);
         if (el) el.classList.remove('dragging');
+        if (didDrag) {
+          const note = notes.find(n => n.id === dragState.id);
+          if (note) {
+            await window.api.braindump.update(note.id, { x: note.x, y: note.y });
+          }
+        }
         dragState = null;
       }
       if (panState) {
@@ -656,7 +650,7 @@
       }
     }
 
-    function saveNote() {
+    async function saveNote() {
       let data = {};
       switch (editingType) {
         case 'text': {
@@ -677,8 +671,12 @@
           break;
         }
         case 'image': {
-          const url = $('#f-img-url').value.trim();
+          let url = $('#f-img-url').value.trim();
           if (!url) return;
+          if (url.startsWith('data:image/')) {
+            const saved = await window.api.files.saveImage(url);
+            if (saved) url = saved;
+          }
           data = { type: 'image', url, caption: $('#f-img-caption').value.trim(), color: selectedColor };
           break;
         }
@@ -704,19 +702,22 @@
       }
 
       if (editingId) {
-        const note = notes.find(n => n.id === editingId);
-        Object.assign(note, data);
+        await window.api.braindump.update(editingId, data);
+        await loadData();
       } else {
         const pos = spawnPos();
-        notes.push({ id: nextId++, ...data, x: pos.x, y: pos.y });
+        const noteData = { ...data, x: pos.x, y: pos.y };
+        await window.api.braindump.create(noteData);
+        await loadData();
       }
       closeModal();
       renderCards();
     }
 
-    function deleteNote() {
+    async function deleteNote() {
       if (!editingId) return;
-      notes = notes.filter(n => n.id !== editingId);
+      await window.api.braindump.delete(editingId);
+      await loadData();
       closeModal();
       renderCards();
     }
@@ -746,7 +747,24 @@
     });
 
     applyTransform();
-    renderCards();
+    loadData().then(() => renderCards());
   </script>
+<script>
+    // Clear sample data button logic
+    async function clearAllData() {
+      if (!confirm("This will delete ALL data (tasks, bills, notes, etc). Are you sure?")) return;
+      await window.api.seed.clearAll();
+      document.getElementById("clear-data-btn").style.display = "none";
+      location.reload();
+    }
+    // Show button if sample data has not been cleared
+    (async () => {
+      const cleared = await window.api.settings.get("sample_data_cleared");
+      if (!cleared) {
+        const btn = document.getElementById("clear-data-btn");
+        if (btn) btn.style.display = "";
+      }
+    })();
+    </script>
 </body>
 </html>

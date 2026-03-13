@@ -4,19 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Altron — Reader</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link href="../dist/styles.css" rel="stylesheet" type="text/css" />
+  <script src="../vendor/marked.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style type="text/tailwindcss">
-    @theme {
-      --font-sans: 'Inter', sans-serif;
-    }
-  </style>
   <style>
     html, body { height: 100%; overflow: hidden; }
     .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
@@ -145,8 +137,9 @@
           </li>
         </ul>
       </nav>
-      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">
-        v0.1 prototype
+      <div class="p-4 border-t border-base-content/10">
+        <div class="text-xs text-base-content/50 mb-2">v1.0</div>
+        <button id="clear-data-btn" class="btn btn-xs btn-outline btn-error w-full" style="display:none" onclick="clearAllData()">Clear Sample Data</button>
       </div>
     </aside>
 
@@ -248,295 +241,21 @@
   </div>
 
   <script>
-    const articles = [
-      {
-        id: 1,
-        title: 'The Case for Boring Technology',
-        source: 'boringtechnology.club',
-        savedAt: '2026-03-09',
-        status: 'unread',
-        highlights: [],
-        markdown: `# The Case for Boring Technology
-
-The point of this document is to help us think about technology choices. We want to make good choices, and we want to understand the tradeoffs.
-
-## The Innovation Tokens Model
-
-Let's say every company gets about three innovation tokens. You can spend these on doing something interesting — adopting a new database, using a new programming language, deploying a novel service architecture.
-
-> "Boring" should not be conflated with "bad." There is a boring way to do almost everything, and that boring way is usually the best.
-
-The way you use your innovation tokens matters a lot. If you choose to write your Ruby application on Postgres, and deploy it on AWS, those are all **boring choices**. You haven't spent any innovation tokens. You can now go do something genuinely novel.
-
-![Server room infrastructure](https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&h=400&fit=crop)
-
-### Why This Matters
-
-- Every new technology has a cost of understanding
-- Operational knowledge is expensive and hard-won
-- Integration points multiply complexity
-- Most business problems don't require cutting-edge solutions
-
-## The Decision Framework
-
-Before adopting any new technology, ask:
-
-1. **What problem does this solve?** Be specific and concrete.
-2. **What are the operational costs?** Who will maintain it at 3am?
-3. **Is there a boring alternative?** Usually there is, and it's fine.
-
-The most successful engineering teams are the ones who understand that technology choice is not about what's *interesting* — it's about what's *appropriate*.
-
-Here's a great talk by Dan McKinley on this very topic:
-
-<iframe src="https://www.youtube.com/embed/Pz4e1-MVpFE" allowfullscreen></iframe>
-
-## Conclusion
-
-Pick the technology that lets you focus on your actual business problems. Pick the technology that your team already knows. Pick the technology that has a decade of production hardening. In other words: **pick boring technology**.
-
-![Simple whiteboard architecture sketch](https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&h=400&fit=crop)`
-      },
-      {
-        id: 2,
-        title: 'How to Build a Second Brain',
-        source: 'fortelabs.com',
-        savedAt: '2026-03-08',
-        status: 'unread',
-        highlights: [],
-        markdown: `# How to Build a Second Brain
-
-A Second Brain is a personal knowledge management system. It's a methodology for saving and systematically reminding us of the ideas, inspirations, insights, and connections we've gained through our experience.
-
-![Organized notebook and desk setup](https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&h=400&fit=crop)
-
-## The CODE Method
-
-The system follows four steps:
-
-1. **Capture** — Keep what resonates
-2. **Organize** — Save for actionability
-3. **Distill** — Find the essence
-4. **Express** — Show your work
-
-### Capture
-
-Not everything is worth saving. You should only capture things that are:
-
-- **Inspiring** — ideas that genuinely excite you
-- **Useful** — information you'll need for current projects
-- **Personal** — things connected to your own experience
-- **Surprising** — things that challenge your existing understanding
-
-> Your notes are not just a record of what you've consumed. They are a living, breathing representation of your thinking.
-
-### Organize with PARA
-
-PARA stands for:
-
-- **Projects** — Short-term efforts with a deadline
-- **Areas** — Long-term responsibilities
-- **Resources** — Topics of ongoing interest
-- **Archives** — Inactive items from the other categories
-
-This is not a filing system. It's an action-oriented system. Everything is organized by *when* you'll use it, not *what* it is.
-
-Tiago Forte explains the full methodology here:
-
-<iframe src="https://www.youtube.com/embed/K-ssUVyfn5g" allowfullscreen></iframe>
-
-## Progressive Summarization
-
-The key technique is progressive summarization — distilling notes in layers over time:
-
-1. Original full note
-2. **Bold** the key passages
-3. ==Highlight== the best of the bold
-4. Write an executive summary
-5. Remix into your own original work
-
-Each layer makes the note more compressed and more useful. You never lose the original — you just add layers of distillation on top.
-
-![Layers of notes and summaries](https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=800&h=400&fit=crop)
-
-## Why It Works
-
-The average person consumes **11 hours of media per day**. Without a system, almost all of that is lost. A Second Brain gives you a way to:
-
-- Build on past thinking instead of starting from scratch
-- Find connections between disparate ideas
-- Create a body of work that compounds over time
-- Free your mind from trying to remember everything`
-      },
-      {
-        id: 3,
-        title: 'The Grug Brained Developer',
-        source: 'grugbrain.dev',
-        savedAt: '2026-03-07',
-        status: 'read',
-        highlights: ['complexity very very bad', 'say no to complexity', 'grug brain not big enough'],
-        markdown: `# The Grug Brained Developer
-
-A layman's guide to thinking the grug way.
-
-![Caveman drawing on wall](https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&h=400&fit=crop)
-
-## Introduction
-
-grug brain developer not so smart, but grug brain developer program many long year and learn mass mass things from mass mass mass fail.
-
-grug brain developer try collect all learning into one spot, help other grug brain developer avoid mass mass fail.
-
-## Complexity
-
-> complexity very very bad
-
-given choice between complexity or one diff less diff line code, grug take mass less line code almost every mass time.
-
-complexity is spirit world demon that enter codebase through well-meaning but ultimately unneeded abstraction.
-
-### The Big Observation
-
-grug note mass programming articles say "oh just add abstraction" or "if you just use pattern X" — but grug notice mass mass complexity come from too much abstraction, not too little.
-
-**say no to complexity.** this is number one grug brain developer skill. more say no, more good code be.
-
-### Testing
-
-grug love test. test is friend. test tell grug when grug make mass diff mistake. grug brain not big enough to mass hold diff everything in head, so test do holding for grug.
-
-But grug also know: too many test is also bad. test that test implementation detail, not behavior — that is bad test. when grug refactor, bad test break even though behavior same. grug mass mass mass not like.
-
-## Tools
-
-grug use simple tool:
-
-- text editor (good one)
-- terminal
-- version control (git)
-- maybe container thing
-- simple deploy
-
-grug not need mass mass kubernetes yaml file. grug deploy simple way, grug sleep at night.
-
-Watch a talk about simplicity in software:
-
-<iframe src="https://www.youtube.com/embed/SxdOUGdseq4" allowfullscreen></iframe>
-
-## Conclusion
-
-grug say: keep it simple. you not mass mass smart. none of us mass mass smart. write simple code, write good test, go mass home and mass mass enjoy mass life.`
-      },
-      {
-        id: 4,
-        title: 'Taste is Eating Silicon Valley',
-        source: 'are.na',
-        savedAt: '2026-03-05',
-        status: 'read',
-        highlights: ['Taste is the new moat', 'the ability to choose well is the ultimate skill'],
-        markdown: `# Taste is Eating Silicon Valley
-
-For decades, Silicon Valley has operated under a simple premise: **technology wins**. Build the fastest algorithm, scale the biggest infrastructure, optimize the deepest funnel — and you win.
-
-But something has shifted.
-
-![Minimal design workspace](https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=400&fit=crop)
-
-## The Taste Premium
-
-In a world where AI can generate anything, the ability to *choose well* is the ultimate skill. Taste — the ability to discern quality, to curate, to know what to leave out — has become the scarcest resource in technology.
-
-> The best products are not the ones with the most features. They're the ones where someone had the courage to say no.
-
-Consider the difference between:
-
-- A product that does everything adequately
-- A product that does one thing beautifully
-
-Users are choosing the latter. Every time.
-
-### Why Now?
-
-Several forces are converging:
-
-1. **AI commoditizes execution.** When anyone can build anything, *what* you build matters more than *how*.
-2. **Attention is maxed out.** People physically cannot process more information. Curation becomes more valuable than creation.
-3. **Design literacy is rising.** Users have been trained by the best — Apple, Linear, Arc — to expect exceptional craft.
-
-![Clean product design on a screen](https://images.unsplash.com/photo-1545235617-9465d2a55698?w=800&h=400&fit=crop)
-
-## What Taste Looks Like in Practice
-
-Taste is not about aesthetics alone. It's about:
-
-- **Knowing your audience** deeply enough to anticipate needs
-- **Editing ruthlessly** — removing good things to make room for great things
-- **Sweating the details** that most people won't consciously notice but will *feel*
-- **Having a point of view** and being willing to alienate some users to delight others
-
-## The Implication
-
-The next wave of great companies will be built by people who can taste the difference. Not just engineers. Not just designers. People with **judgment**.
-
-The tools are free. The APIs are open. The infrastructure is cheap. What's expensive is knowing what to build and how it should feel.
-
-**Taste is the new moat.**`
-      },
-      {
-        id: 5,
-        title: 'Write Code Every Day',
-        source: 'johnresig.com',
-        savedAt: '2026-02-28',
-        status: 'archived',
-        highlights: ['side projects are easily the things that suffer the most'],
-        markdown: `# Write Code Every Day
-
-Last fall I was in a bit of a funk. I had many projects I wanted to work on but wasn't making progress on any of them.
-
-![Laptop with code on screen at night](https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=800&h=400&fit=crop)
-
-## The Problem
-
-**side projects are easily the things that suffer the most.** When you have a full-time job, side projects get squeezed into evenings and weekends. And those times are exactly when you're least motivated.
-
-I'd work in long bursts — a full weekend here, an evening there — but then go days or weeks without touching the code.
-
-## The Rules
-
-I set some rules for myself:
-
-1. I must write code every day. I can write docs, or blog posts, or other things — but it must be in addition to code.
-2. It must be useful code. No refactoring, no code formatting. It has to be meaningful.
-3. It must be done before midnight.
-4. It must be open source, on GitHub.
-
-## What Happened
-
-The change was dramatic. Within a few weeks:
-
-- My side projects started making real progress
-- I got better at breaking work into small chunks
-- I learned to context-switch more efficiently
-- I stopped over-planning and started doing
-- I became less precious about perfect code
-
-The streak lasted **170 days**. During that time, I shipped more side project code than I had in the entire previous year.
-
-John Resig's talk on productivity and open source:
-
-<iframe src="https://www.youtube.com/embed/KlIVLHvPkkk" allowfullscreen></iframe>
-
-### The Key Insight
-
-The most important thing wasn't the volume of code. It was the **consistency**. When you code every day, the startup cost disappears. You remember where you left off. The code is fresh in your mind. You can make meaningful progress in 30 minutes because you're not spending 20 of those minutes figuring out what you were doing.
-
-![GitHub contribution graph](https://images.unsplash.com/photo-1556075798-4825dfaaf498?w=800&h=400&fit=crop)
-
-## A Warning
-
-This approach isn't for everyone, and it's not sustainable forever. Burnout is real. But as a technique for pushing through a creative block or building momentum on a stalled project, it's remarkably effective.`
-      },
-    ];
+    let articles = [];
+
+    async function loadData() {
+      const raw = await window.api.reader.getArticles();
+      articles = raw.map(a => ({
+        id: a.id,
+        title: a.title,
+        source: a.source,
+        date: a.saved_at,
+        status: a.status,
+        markdown: a.content,
+        highlights: a.highlights.map(h => h.text),
+        _highlightIds: a.highlights.map(h => h.id),
+      }));
+    }
 
     let activeFilter = 'unread';
     let activeArticleId = null;
@@ -585,7 +304,7 @@ This approach isn't for everyone, and it's not sustainable forever. Burnout is r
               <div class="text-xs text-base-content/40 mt-0.5 flex items-center gap-2">
                 <span>${article.source}</span>
                 <span>&middot;</span>
-                <span>${formatDate(article.savedAt)}</span>
+                <span>${formatDate(article.date)}</span>
                 ${hlCount > 0 ? `<span>&middot;</span><span>${hlCount} hl</span>` : ''}
               </div>
             </div>
@@ -665,37 +384,46 @@ This approach isn't for everyone, and it's not sustainable forever. Burnout is r
       hlCount.textContent = n > 0 ? `${n} highlight${n > 1 ? 's' : ''}` : '';
     }
 
-    function cycleStatus() {
+    async function cycleStatus() {
       const article = articles.find(a => a.id === activeArticleId);
       if (!article) return;
-      article.status = article.status === 'unread' ? 'read' : 'unread';
-      updateToolbar(article);
+      const newStatus = article.status === 'unread' ? 'read' : 'unread';
+      await window.api.reader.updateArticle(article.id, { status: newStatus });
+      await loadData();
+      updateToolbar(articles.find(a => a.id === activeArticleId));
       renderList();
     }
 
-    function archiveArticle() {
+    async function archiveArticle() {
       const article = articles.find(a => a.id === activeArticleId);
       if (!article) return;
-      article.status = article.status === 'archived' ? 'read' : 'archived';
-      updateToolbar(article);
+      const newStatus = article.status === 'archived' ? 'read' : 'archived';
+      await window.api.reader.updateArticle(article.id, { status: newStatus });
+      await loadData();
+      updateToolbar(articles.find(a => a.id === activeArticleId));
       renderList();
     }
 
-    function addHighlight() {
+    async function addHighlight() {
       const article = articles.find(a => a.id === activeArticleId);
       if (!article || !currentSelection) return;
       const text = currentSelection.toString().trim();
       if (!text || article.highlights.includes(text)) return;
-      article.highlights.push(text);
+      await window.api.reader.addHighlight(article.id, text);
+      await loadData();
       hideTooltip();
       openArticle(article.id);
     }
 
-    function removeHighlight(articleId, text) {
+    async function removeHighlight(articleId, text) {
       const article = articles.find(a => a.id === articleId);
       if (!article) return;
-      article.highlights = article.highlights.filter(h => h !== text);
-      openArticle(article.id);
+      const idx = article.highlights.indexOf(text);
+      if (idx >= 0) {
+        await window.api.reader.removeHighlight(article._highlightIds[idx]);
+        await loadData();
+      }
+      openArticle(articleId);
       if (drawerOpen) renderHighlightsDrawer();
     }
 
@@ -775,9 +503,9 @@ This approach isn't for everyone, and it's not sustainable forever. Burnout is r
       }
     }
 
-    function hlModalRemove() {
+    async function hlModalRemove() {
       if (hlModalArticleId && hlModalText) {
-        removeHighlight(hlModalArticleId, hlModalText);
+        await removeHighlight(hlModalArticleId, hlModalText);
       }
       closeHlModal();
       renderHighlightsDrawer();
@@ -811,7 +539,24 @@ This approach isn't for everyone, and it's not sustainable forever. Burnout is r
       if (!tooltip.contains(e.target)) hideTooltip();
     });
 
-    renderList();
+    loadData().then(() => { renderList(); });
   </script>
+<script>
+    // Clear sample data button logic
+    async function clearAllData() {
+      if (!confirm("This will delete ALL data (tasks, bills, notes, etc). Are you sure?")) return;
+      await window.api.seed.clearAll();
+      document.getElementById("clear-data-btn").style.display = "none";
+      location.reload();
+    }
+    // Show button if sample data has not been cleared
+    (async () => {
+      const cleared = await window.api.settings.get("sample_data_cleared");
+      if (!cleared) {
+        const btn = document.getElementById("clear-data-btn");
+        if (btn) btn.style.display = "";
+      }
+    })();
+    </script>
 </body>
 </html>

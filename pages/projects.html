@@ -4,18 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Altron — Projects</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="../dist/styles.css" rel="stylesheet" type="text/css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
-  <style type="text/tailwindcss">
-    @theme {
-      --font-sans: 'Inter', sans-serif;
-    }
-  </style>
   <style>
     html, body { height: 100%; overflow: hidden; }
     .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
@@ -98,7 +90,10 @@
           <li><a class="nav-item" href="braindump.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Brain Dump</a></li>
         </ul>
       </nav>
-      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">v0.1 prototype</div>
+      <div class="p-4 border-t border-base-content/10">
+        <div class="text-xs text-base-content/50 mb-2">v1.0</div>
+        <button id="clear-data-btn" class="btn btn-xs btn-outline btn-error w-full" style="display:none" onclick="clearAllData()">Clear Sample Data</button>
+      </div>
     </aside>
 
     <!-- Main Content -->
@@ -191,103 +186,12 @@
   </div>
 
   <script>
-    let projects = [
-      {
-        id: 1, name: 'Weather Station', desc: 'Raspberry Pi weather station with a web dashboard',
-        canvas: {
-          text: `This project is a custom weather station built on a Raspberry Pi 4. It reads temperature, humidity, barometric pressure, and wind speed from a BME280 sensor and an anemometer. Data is stored in a local SQLite database and visualized through a lightweight web dashboard built with Flask and Chart.js.\n\nThe goal is to have a self-hosted, always-on weather monitor for the backyard that I can check from my phone. Eventually I want to add air quality (PM2.5) and a camera module for timelapse sky captures.`,
-          todos: [
-            { task: 'Wire up BME280 sensor to Pi GPIO', status: 'done' },
-            { task: 'Set up SQLite schema for readings', status: 'done' },
-            { task: 'Build Flask API endpoints', status: 'in-progress' },
-            { task: 'Design dashboard layout in Chart.js', status: 'in-progress' },
-            { task: 'Add wind speed sensor (anemometer)', status: 'todo' },
-            { task: 'Deploy on local network with Nginx', status: 'todo' },
-          ],
-          images: [
-            'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=500&h=350&fit=crop',
-            'https://images.unsplash.com/photo-1518770660439-4636190af475?w=500&h=350&fit=crop',
-          ],
-          videos: ['https://www.youtube.com/embed/Pz4e1-MVpFE'],
-          links: [
-            { label: 'BME280 Datasheet', url: 'https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/' },
-            { label: 'Flask Quickstart', url: 'https://flask.palletsprojects.com/en/3.0.x/quickstart/' },
-            { label: 'Chart.js Docs', url: 'https://www.chartjs.org/docs/latest/' },
-          ],
-        },
-      },
-      {
-        id: 2, name: 'Recipe Scraper', desc: 'CLI tool that extracts recipes from any URL into markdown',
-        canvas: {
-          text: `Tired of scrolling through 2000 words of life story before getting to a recipe. This is a Python CLI tool that takes any recipe URL and extracts the structured data (ingredients, steps, cook time) using JSON-LD, Microdata, and fallback heuristics.\n\nOutputs clean markdown files. The plan is to eventually pipe these into a personal recipe book site generated with Astro.`,
-          todos: [
-            { task: 'Parse JSON-LD recipe schema', status: 'done' },
-            { task: 'Fallback to Microdata extraction', status: 'done' },
-            { task: 'Markdown output formatter', status: 'done' },
-            { task: 'Handle paginated recipe sites', status: 'in-progress' },
-            { task: 'Add nutritional info extraction', status: 'todo' },
-          ],
-          images: [
-            'https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=500&h=350&fit=crop',
-            'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=500&h=350&fit=crop',
-          ],
-          videos: ['https://www.youtube.com/embed/K2QBdEWfPgM'],
-          links: [
-            { label: 'Schema.org Recipe', url: 'https://schema.org/Recipe' },
-            { label: 'Astro Framework', url: 'https://astro.build/' },
-          ],
-        },
-      },
-      {
-        id: 3, name: 'Altron', desc: 'This dashboard — a hub for managing life and work',
-        canvas: {
-          text: `The meta-project. A personal operating system dashboard that consolidates work tasks, bills, leisure tracking, reading, project management, ideas, and brain dumps into a single clean interface.\n\nBuilt as a static HTML prototype with DaisyUI and Tailwind. No backend yet — the idea is to nail the UX first and then decide on persistence (maybe Supabase, maybe local-first with CRDTs).`,
-          todos: [
-            { task: 'Work Tasks page with kanban columns', status: 'done' },
-            { task: 'Bills page with stack visualization', status: 'done' },
-            { task: 'Leisure page with streaming-style layout', status: 'done' },
-            { task: 'Reader page with markdown articles', status: 'done' },
-            { task: 'Personal Projects page (this one!)', status: 'in-progress' },
-            { task: 'Ideas page', status: 'todo' },
-            { task: 'Brain Dump page', status: 'todo' },
-          ],
-          images: [
-            'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&h=350&fit=crop',
-            'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=500&h=350&fit=crop',
-          ],
-          videos: [],
-          links: [
-            { label: 'DaisyUI Components', url: 'https://daisyui.com/components/' },
-            { label: 'Tailwind CSS', url: 'https://tailwindcss.com/' },
-            { label: 'Supabase', url: 'https://supabase.com/' },
-          ],
-        },
-      },
-      {
-        id: 4, name: 'Vinyl Tracker', desc: 'App to catalog and rate my record collection',
-        canvas: {
-          text: `I've been collecting vinyl for a few years and Discogs is fine but I want something more personal. This is a web app where I can catalog records, rate them, add listening notes, and track what I paid vs current value.\n\nThinking React + Supabase for this. Maybe integrate with the Discogs API for auto-populating album metadata and cover art.`,
-          todos: [
-            { task: 'Design data model (albums, ratings, notes)', status: 'done' },
-            { task: 'Supabase project setup', status: 'done' },
-            { task: 'Discogs API integration for metadata', status: 'in-progress' },
-            { task: 'Album grid view with cover art', status: 'todo' },
-            { task: 'Detail page with rating and notes', status: 'todo' },
-          ],
-          images: [
-            'https://images.unsplash.com/photo-1483412033650-1015ddeb83d1?w=500&h=350&fit=crop',
-            'https://images.unsplash.com/photo-1539375665275-f9de415ef9ac?w=500&h=350&fit=crop',
-          ],
-          videos: ['https://www.youtube.com/embed/SxdOUGdseq4'],
-          links: [
-            { label: 'Discogs API', url: 'https://www.discogs.com/developers' },
-            { label: 'React Docs', url: 'https://react.dev/' },
-          ],
-        },
-      },
-    ];
+    let projects = [];
 
-    let nextId = 5;
+    async function loadData() {
+      projects = await window.api.projects.getAll();
+    }
+
     let activeProjectId = null;
     let editingProjectId = null;
     let blockEditCtx = null; // { type, index } for editing existing blocks
@@ -358,18 +262,18 @@
     }
     function closeProjectModal() { document.getElementById('project-modal').style.display = 'none'; editingProjectId = null; }
 
-    function saveProject() {
+    async function saveProject() {
       const name = document.getElementById('pm-name').value.trim();
       if (!name) return;
       const desc = document.getElementById('pm-desc').value.trim();
       if (editingProjectId) {
-        const p = projects.find(x => x.id === editingProjectId);
-        p.name = name;
-        p.desc = desc;
+        await window.api.projects.update(editingProjectId, { name, desc });
+        await loadData();
         document.getElementById('project-tab-name').textContent = name;
         document.getElementById('project-tab-desc').textContent = desc;
       } else {
-        projects.push({ id: nextId++, name, desc, canvas: { text: '', todos: [], images: [], videos: [], links: [] } });
+        await window.api.projects.create({ name, desc });
+        await loadData();
         renderFolders();
       }
       closeProjectModal();
@@ -377,9 +281,10 @@
 
     function editProjectMeta() { openProjectModal(activeProjectId); }
 
-    function deleteProject() {
+    async function deleteProject() {
       if (!activeProjectId || !confirm('Delete this project?')) return;
-      projects = projects.filter(p => p.id !== activeProjectId);
+      await window.api.projects.delete(activeProjectId);
+      await loadData();
       document.getElementById('project-view').style.display = 'none';
       document.getElementById('back-btn-area').style.display = 'none';
       document.getElementById('add-project-area').style.display = '';
@@ -416,20 +321,20 @@
       // Images
       if (c.images.length) {
         html += '<div class="flex gap-4 flex-wrap">';
-        c.images.forEach((src, i) => {
+        c.images.forEach((img, i) => {
           html += `<div class="canvas-block flex-1 min-w-[200px] bg-base-100 border border-base-content/10 overflow-hidden">
             ${delBtn('event.stopPropagation();removeImage('+i+')')}
-            <img src="${src}" class="w-full h-52 object-cover" />
+            <img src="${img.url}" class="w-full h-52 object-cover" />
           </div>`;
         });
         html += '</div>';
       }
 
       // Videos
-      c.videos.forEach((src, i) => {
+      c.videos.forEach((vid, i) => {
         html += `<div class="canvas-block bg-base-100 border border-base-content/10 overflow-hidden">
           ${delBtn('removeVideo('+i+')')}
-          <iframe src="${src}" class="w-full" style="aspect-ratio:16/9;border:0" allowfullscreen></iframe>
+          <iframe src="${vid.url}" class="w-full" style="aspect-ratio:16/9;border:0" allowfullscreen></iframe>
         </div>`;
       });
 
@@ -514,33 +419,35 @@
 
     function closeBlockModal() { document.getElementById('block-modal').style.display = 'none'; blockEditCtx = null; }
 
-    function saveBlock() {
+    async function saveBlock() {
       const p = getProject();
       if (!p || !blockEditCtx) return;
       const t = blockEditCtx.type;
 
       if (t === 'text') {
-        p.canvas.text = document.getElementById('bm-text').value.trim();
+        await window.api.projects.updateCanvasText(p.id, document.getElementById('bm-text').value.trim());
       } else if (t === 'todo') {
         const task = document.getElementById('bm-task').value.trim();
         if (!task) return;
         const status = document.getElementById('bm-status').value;
         if (blockEditCtx.index >= 0) {
-          p.canvas.todos[blockEditCtx.index] = { task, status };
+          const todoId = p.canvas.todos[blockEditCtx.index].id;
+          await window.api.projects.updateTodo(todoId, { task, status });
         } else {
-          p.canvas.todos.push({ task, status });
+          await window.api.projects.addTodo(p.id, { task, status });
         }
       } else if (t === 'image') {
         const url = document.getElementById('bm-url').value.trim();
-        if (url) p.canvas.images.push(url);
+        if (url) await window.api.projects.addImage(p.id, url);
       } else if (t === 'video') {
         const url = document.getElementById('bm-url').value.trim();
-        if (url) p.canvas.videos.push(url);
+        if (url) await window.api.projects.addVideo(p.id, url);
       } else if (t === 'link') {
         const label = document.getElementById('bm-label').value.trim();
         const url = document.getElementById('bm-url').value.trim();
-        if (label && url) p.canvas.links.push({ label, url });
+        if (label && url) await window.api.projects.addLink(p.id, { label, url });
       }
+      await loadData();
       closeBlockModal();
       refresh();
     }
@@ -571,20 +478,39 @@
       modal.style.display = 'flex';
     }
 
-    function cycleTodo(i) {
+    async function cycleTodo(i) {
       const p = getProject();
       const t = p.canvas.todos[i];
-      t.status = t.status === 'todo' ? 'in-progress' : t.status === 'in-progress' ? 'done' : 'todo';
+      const newStatus = t.status === 'todo' ? 'in-progress' : t.status === 'in-progress' ? 'done' : 'todo';
+      await window.api.projects.updateTodo(t.id, { status: newStatus });
+      await loadData();
       refresh();
     }
 
-    function removeText() { const p = getProject(); p.canvas.text = ''; refresh(); }
-    function removeImage(i) { getProject().canvas.images.splice(i, 1); refresh(); }
-    function removeVideo(i) { getProject().canvas.videos.splice(i, 1); refresh(); }
-    function removeLink(i) { getProject().canvas.links.splice(i, 1); refresh(); }
-    function removeTodo(i) { getProject().canvas.todos.splice(i, 1); refresh(); }
+    async function removeText() { const p = getProject(); await window.api.projects.updateCanvasText(p.id, ''); await loadData(); refresh(); }
+    async function removeImage(i) { const p = getProject(); await window.api.projects.deleteImage(p.canvas.images[i].id); await loadData(); refresh(); }
+    async function removeVideo(i) { const p = getProject(); await window.api.projects.deleteVideo(p.canvas.videos[i].id); await loadData(); refresh(); }
+    async function removeLink(i) { const p = getProject(); await window.api.projects.deleteLink(p.canvas.links[i].id); await loadData(); refresh(); }
+    async function removeTodo(i) { const p = getProject(); await window.api.projects.deleteTodo(p.canvas.todos[i].id); await loadData(); refresh(); }
 
-    renderFolders();
+    loadData().then(() => renderFolders());
   </script>
+<script>
+    // Clear sample data button logic
+    async function clearAllData() {
+      if (!confirm("This will delete ALL data (tasks, bills, notes, etc). Are you sure?")) return;
+      await window.api.seed.clearAll();
+      document.getElementById("clear-data-btn").style.display = "none";
+      location.reload();
+    }
+    // Show button if sample data has not been cleared
+    (async () => {
+      const cleared = await window.api.settings.get("sample_data_cleared");
+      if (!cleared) {
+        const btn = document.getElementById("clear-data-btn");
+        if (btn) btn.style.display = "";
+      }
+    })();
+    </script>
 </body>
 </html>

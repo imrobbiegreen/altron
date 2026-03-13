@@ -4,18 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Altron — Bills</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="../dist/styles.css" rel="stylesheet" type="text/css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style type="text/tailwindcss">
-    @theme {
-      --font-sans: 'Inter', sans-serif;
-    }
-  </style>
   <style>
     html, body { height: 100%; overflow: hidden; }
     .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
@@ -87,8 +79,9 @@
           </li>
         </ul>
       </nav>
-      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">
-        v0.1 prototype
+      <div class="p-4 border-t border-base-content/10">
+        <div class="text-xs text-base-content/50 mb-2">v1.0</div>
+        <button id="clear-data-btn" class="btn btn-xs btn-outline btn-error w-full" style="display:none" onclick="clearAllData()">Clear Sample Data</button>
       </div>
     </aside>
 
@@ -194,14 +187,21 @@
   </div>
 
   <script>
-    const bills = [
-      { id: 1, payee: 'Mortgage',    amount: 2150, dueDay: 1,  link: 'https://example.com/mortgage',    paid: true,  paidOn: '2026-03-01' },
-      { id: 2, payee: 'AT&T',        amount: 85,   dueDay: 5,  link: 'https://example.com/att',          paid: false, paidOn: null },
-      { id: 3, payee: 'Electric',    amount: 140,  dueDay: 12, link: 'https://example.com/electric',     paid: false, paidOn: null },
-      { id: 4, payee: 'Utilities',   amount: 95,   dueDay: 15, link: 'https://example.com/utilities',    paid: true,  paidOn: '2026-03-14' },
-      { id: 5, payee: 'T-Mobile',    amount: 170,  dueDay: 18, link: 'https://example.com/tmobile',      paid: false, paidOn: null },
-      { id: 6, payee: 'Progressive', amount: 210,  dueDay: 22, link: 'https://example.com/progressive',  paid: false, paidOn: null },
-    ];
+    let bills = [];
+    let subscriptions = [];
+
+    async function loadData() {
+      bills = await window.api.bills.getAll();
+      // Map DB column names if needed (due_day -> dueDay, paid_on -> paidOn)
+      bills = bills.map(b => ({
+        id: b.id, payee: b.payee, amount: b.amount, dueDay: b.due_day,
+        link: b.link, paid: b.paid, paidOn: b.paid_on
+      }));
+      subscriptions = await window.api.subscriptions.getAll();
+      subscriptions = subscriptions.map(s => ({
+        id: s.id, name: s.name, amount: s.amount, dayOfMonth: s.day_of_month
+      }));
+    }
 
     let activeBillId = null;
 
@@ -356,28 +356,15 @@
       activeBillId = null;
     }
 
-    function toggleBillPaid() {
-      const bill = bills.find(b => b.id === activeBillId);
-      if (bill) {
-        bill.paid = !bill.paid;
-        bill.paidOn = bill.paid ? new Date().toISOString().slice(0, 10) : null;
+    async function toggleBillPaid() {
+      if (activeBillId) {
+        await window.api.bills.togglePaid(activeBillId);
+        await loadData();
         render();
-        openBillModal(bill);
+        const bill = bills.find(b => b.id === activeBillId);
+        if (bill) openBillModal(bill);
       }
     }
-
-    const subscriptions = [
-      { id: 1, name: 'Netflix',        amount: 15.49, dayOfMonth: 3 },
-      { id: 2, name: 'Spotify',        amount: 10.99, dayOfMonth: 7 },
-      { id: 3, name: 'iCloud+',        amount: 2.99,  dayOfMonth: 1 },
-      { id: 4, name: 'ChatGPT Plus',   amount: 20.00, dayOfMonth: 14 },
-      { id: 5, name: 'YouTube Premium', amount: 13.99, dayOfMonth: 22 },
-      { id: 6, name: 'GitHub Copilot', amount: 10.00, dayOfMonth: 10 },
-      { id: 7, name: 'Adobe CC',       amount: 54.99, dayOfMonth: 18 },
-      { id: 8, name: 'Notion',         amount: 8.00,  dayOfMonth: 5 },
-      { id: 9, name: '1Password',      amount: 4.99,  dayOfMonth: 28 },
-      { id: 10, name: 'Disney+',       amount: 7.99,  dayOfMonth: 12 },
-    ];
 
     function renderSubscriptions() {
       const grid = document.getElementById('sub-grid');
@@ -404,8 +391,24 @@
       `).join('');
     }
 
-    render();
-    renderSubscriptions();
+    loadData().then(() => { render(); renderSubscriptions(); });
   </script>
+<script>
+    // Clear sample data button logic
+    async function clearAllData() {
+      if (!confirm("This will delete ALL data (tasks, bills, notes, etc). Are you sure?")) return;
+      await window.api.seed.clearAll();
+      document.getElementById("clear-data-btn").style.display = "none";
+      location.reload();
+    }
+    // Show button if sample data has not been cleared
+    (async () => {
+      const cleared = await window.api.settings.get("sample_data_cleared");
+      if (!cleared) {
+        const btn = document.getElementById("clear-data-btn");
+        if (btn) btn.style.display = "";
+      }
+    })();
+    </script>
 </body>
 </html>
