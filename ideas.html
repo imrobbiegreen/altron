@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="lofi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altron — Ideas</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
+    .sidebar-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+    #canvas-area {
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background-color: #f0f0f0;
+    }
+    #canvas-area.panning { cursor: grabbing; }
+
+    #canvas-surface {
+      position: absolute;
+      top: 0; left: 0;
+      width: 6000px; height: 6000px;
+      transform-origin: 0 0;
+      background-image: radial-gradient(circle, rgba(0,0,0,0.15) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    #wires-svg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    #wires-svg .wire-hit { pointer-events: stroke; cursor: pointer; }
+    #wires-svg .wire-visible { pointer-events: none; transition: stroke 0.15s ease; }
+    #wires-svg .wire-hit:hover + .wire-visible { stroke: rgba(220,38,38,0.6); }
+
+    .idea-card {
+      position: absolute;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.12);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border-radius: 9999px;
+      padding: 12px 28px;
+      cursor: grab;
+      user-select: none;
+      transition: box-shadow 0.15s ease, transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .idea-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .idea-card.dragging {
+      cursor: grabbing;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.18) !important;
+      z-index: 100;
+      opacity: 0.92;
+    }
+
+    .idea-edit-btn {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      position: absolute;
+      top: 50%;
+      right: 6px;
+      transform: translateY(-50%);
+    }
+    .idea-card:hover .idea-edit-btn { opacity: 1; }
+
+    .image-card {
+      position: absolute;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.12);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border-radius: 12px;
+      cursor: grab;
+      user-select: none;
+      transition: box-shadow 0.15s ease, transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+    .image-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    .image-card.dragging {
+      cursor: grabbing;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.18);
+      z-index: 100;
+      opacity: 0.92;
+    }
+    .image-edit-btn {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(255,255,255,0.85) !important;
+    }
+    .image-card:hover .image-edit-btn { opacity: 1; }
+    .image-card:hover .socket { opacity: 1; }
+
+    .socket {
+      position: absolute;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid rgba(0,0,0,0.25);
+      opacity: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease, background 0.1s ease;
+      cursor: crosshair;
+      z-index: 10;
+    }
+    .idea-card:hover .socket { opacity: 1; }
+    .socket:hover { background: #000; border-color: #000; transform: translate(-50%, -50%) scale(1.3); }
+    .socket.top    { top: 0; left: 50%; transform: translate(-50%, -50%); }
+    .socket.right  { top: 50%; right: 0; transform: translate(50%, -50%); }
+    .socket.bottom { bottom: 0; left: 50%; transform: translate(-50%, 50%); }
+    .socket.left   { top: 50%; left: 0; transform: translate(-50%, -50%); }
+    .socket.top:hover    { transform: translate(-50%, -50%) scale(1.3); }
+    .socket.right:hover  { transform: translate(50%, -50%) scale(1.3); }
+    .socket.bottom:hover { transform: translate(-50%, 50%) scale(1.3); }
+    .socket.left:hover   { transform: translate(-50%, -50%) scale(1.3); }
+
+    #zoom-controls {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      z-index: 20;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+  </style>
+</head>
+<body class="font-sans bg-base-200">
+
+  <div class="flex h-screen overflow-hidden">
+    <aside class="w-64 bg-base-300 flex flex-col border-r border-base-content/10 shrink-0">
+      <div class="p-5 border-b border-base-content/10">
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Altron
+        </h1>
+      </div>
+      <nav class="flex-1 p-3">
+        <ul class="menu gap-1">
+          <li><a class="nav-item" href="index.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>Work Tasks</a></li>
+          <li><a class="nav-item" href="bills.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Bills</a></li>
+          <li><a class="nav-item" href="spending.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>Spending</a></li>
+          <li><a class="nav-item" href="leisure.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Leisure</a></li>
+          <li><a class="nav-item" href="reader.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>Reader</a></li>
+          <li><a class="nav-item" href="projects.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>Personal Projects</a></li>
+          <li><a class="nav-item active font-medium" href="ideas.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>Ideas</a></li>
+          <li><a class="nav-item" href="braindump.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Brain Dump</a></li>
+        </ul>
+      </nav>
+      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">v0.1 prototype</div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <header class="bg-base-300/50 backdrop-blur border-b border-base-content/10 px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-2xl font-bold">Ideas</h2>
+          <p class="text-sm text-base-content/60 mt-0.5">Freeform canvas for capturing ideas</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="addImage()" class="btn btn-sm btn-outline">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Add Image
+          </button>
+          <button onclick="addIdea()" class="btn btn-sm btn-neutral">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            New Idea
+          </button>
+        </div>
+      </header>
+
+      <div id="canvas-area" class="flex-1">
+        <div id="canvas-surface">
+          <svg id="wires-svg"></svg>
+        </div>
+        <div id="zoom-controls">
+          <button onclick="zoomOut()" class="btn btn-xs btn-square bg-base-100/90 backdrop-blur border border-base-content/10 hover:bg-base-200 text-base-content/70 font-bold text-sm leading-none">−</button>
+          <span id="zoom-display" class="text-xs font-mono text-base-content/50 bg-base-100/90 backdrop-blur border border-base-content/10 px-2.5 py-1 rounded select-none min-w-[3.5rem] text-center">100%</span>
+          <button onclick="zoomIn()" class="btn btn-xs btn-square bg-base-100/90 backdrop-blur border border-base-content/10 hover:bg-base-200 text-base-content/70 font-bold text-sm leading-none">+</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Temp wire while dragging -->
+  <svg id="temp-wire-svg" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:200;overflow:visible"></svg>
+
+  <!-- Modal -->
+  <div id="idea-modal" style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.45)" onclick="closeIdeaModal()"></div>
+    <div class="bg-base-100 w-11/12 max-w-md shadow-2xl overflow-hidden" style="position:relative;z-index:10">
+      <div class="border-b border-base-content/10 px-6 py-4 flex items-center justify-between">
+        <h3 id="modal-title" class="font-bold text-lg"></h3>
+        <button onclick="closeIdeaModal()" class="btn btn-sm btn-circle btn-ghost">✕</button>
+      </div>
+      <div class="p-6 flex flex-col gap-4">
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Name</label>
+          <input id="modal-name" type="text" class="input input-bordered w-full input-sm" placeholder="Idea name..." />
+        </div>
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Notes</label>
+          <textarea id="modal-notes" class="textarea textarea-bordered w-full" rows="6" placeholder="Expand on the idea..."></textarea>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-neutral btn-sm flex-1" onclick="saveIdea()">Save</button>
+          <button class="btn btn-sm btn-outline btn-error" onclick="deleteIdea()">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Modal -->
+  <div id="image-modal" style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.45)" onclick="closeImageModal()"></div>
+    <div class="bg-base-100 w-11/12 max-w-md shadow-2xl overflow-hidden" style="position:relative;z-index:10">
+      <div class="border-b border-base-content/10 px-6 py-4 flex items-center justify-between">
+        <h3 id="img-modal-title" class="font-bold text-lg"></h3>
+        <button onclick="closeImageModal()" class="btn btn-sm btn-circle btn-ghost">✕</button>
+      </div>
+      <div class="p-6 flex flex-col gap-4">
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Image</label>
+          <div class="flex gap-2">
+            <input id="img-modal-url" type="url" class="input input-bordered flex-1 input-sm" placeholder="Paste image URL..." />
+            <label class="btn btn-sm btn-outline cursor-pointer">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Upload
+              <input id="img-file-input" type="file" accept="image/*" class="hidden" onchange="handleImageFile(event)" />
+            </label>
+          </div>
+        </div>
+        <div id="img-preview-wrap" style="display:none" class="flex justify-center">
+          <img id="img-preview" class="max-h-48 rounded-lg border border-base-content/10" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Label</label>
+          <input id="img-modal-label" type="text" class="input input-bordered w-full input-sm" placeholder="Optional label..." />
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-neutral btn-sm flex-1" onclick="saveImage()">Save</button>
+          <button class="btn btn-sm btn-outline btn-error" id="img-delete-btn" onclick="deleteImage()">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ideas = [
+      { id: 1, name: 'Habit tracker with streaks', notes: 'Like GitHub contribution graph but for daily habits.', x: 200, y: 160 },
+      { id: 2, name: 'Neighborhood tool library', notes: 'App to share power tools with neighbors.', x: 520, y: 100 },
+      { id: 3, name: 'Font pairing generator', notes: 'AI-assisted font pairing suggestions with live preview.', x: 380, y: 340 },
+      { id: 4, name: 'Meal prep planner', notes: 'Weekly meal planner that generates a grocery list.', x: 120, y: 450 },
+      { id: 5, name: 'Local event aggregator', notes: 'Scrape local venues into a single feed.', x: 700, y: 280 },
+      { id: 6, name: 'Bookmark manager', notes: 'Save URLs with auto-generated screenshots and summaries.', x: 550, y: 500 },
+      { id: 7, name: 'CLI pomodoro timer', notes: 'Terminal-based pomodoro with desktop notifications.', x: 900, y: 150 },
+      { id: 8, name: 'Spotify playlist archiver', notes: 'Snapshot playlists weekly to preserve songs.', x: 850, y: 420 },
+      { id: 9, name: 'Personal API', notes: 'Single API that exposes data from all personal projects.', x: 180, y: 680 },
+      { id: 10, name: 'Home dashboard', notes: 'Wall-mounted display: weather, calendar, bus times.', x: 650, y: 650 },
+    ];
+
+    let images = [
+      { id: 11, url: 'https://picsum.photos/seed/coding/300/200', label: 'Coding setup inspo', x: 1050, y: 200, width: 200 },
+      { id: 12, url: 'https://picsum.photos/seed/uxdesign/300/200', label: 'UX wireframe ref', x: 450, y: 620, width: 200 },
+    ];
+
+    let connections = [
+      { from: 1, fromSide: 'right', to: 3, toSide: 'left' },
+      { from: 4, fromSide: 'right', to: 3, toSide: 'bottom' },
+      { from: 9, fromSide: 'top', to: 4, toSide: 'bottom' },
+      { from: 7, fromSide: 'bottom', to: 5, toSide: 'top' },
+      { from: 11, fromSide: 'left', to: 7, toSide: 'right' },
+      { from: 12, fromSide: 'top', to: 6, toSide: 'bottom' },
+    ];
+
+    let nextId = 13;
+    let editingId = null;
+    let editingImageId = null;
+    let dragState = null;
+    let panState = null;
+    let wireState = null;
+    let panX = 0, panY = 0;
+    let zoom = 1;
+    const ZOOM_MIN = 0.3, ZOOM_MAX = 2;
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    function findNode(id) {
+      return ideas.find(i => i.id === id) || images.find(i => i.id === id);
+    }
+
+    function getNodeCard(id) {
+      return document.querySelector(`[data-id="${id}"].idea-card, [data-id="${id}"].image-card`);
+    }
+
+    function getConnectionCount(id) {
+      return connections.filter(c => c.from === id || c.to === id).length;
+    }
+
+    let nodeScales = {};
+    function getNodeScale(id) { return nodeScales[id] || 1; }
+
+    function scaledDims(id) {
+      const card = getNodeCard(id);
+      const s = getNodeScale(id);
+      return {
+        w: (card ? card.offsetWidth : 160) * s,
+        h: (card ? card.offsetHeight : 40) * s,
+      };
+    }
+
+    function updateCardScales() {
+      [...ideas, ...images].forEach(node => {
+        const connCount = getConnectionCount(node.id);
+        const scale = 1 + Math.min(connCount, 5) * 0.12;
+        nodeScales[node.id] = scale;
+        const card = getNodeCard(node.id);
+        if (card) card.style.transform = `scale(${scale})`;
+      });
+      createPhysicsWorld();
+    }
+
+    // --- Matter.js Physics ---
+    const { Engine, Bodies, Body, Constraint, World } = Matter;
+    const engine = Engine.create({ gravity: { x: 0, y: 0 } });
+    let matterBodies = {};
+    let physicsActive = false;
+
+    function createPhysicsWorld() {
+      World.clear(engine.world, false);
+      matterBodies = {};
+
+      [...ideas, ...images].forEach(node => {
+        const { w, h } = scaledDims(node.id);
+        const body = Bodies.rectangle(node.x + w / 2, node.y + h / 2, w, h, {
+          frictionAir: 0.12,
+          restitution: 0.05,
+          friction: 0.4,
+          collisionFilter: { category: 0x0001, mask: 0x0001 },
+        });
+        Body.setMass(body, 1);
+        matterBodies[node.id] = body;
+        World.add(engine.world, body);
+      });
+
+      connections.forEach(conn => {
+        const bodyA = matterBodies[conn.from];
+        const bodyB = matterBodies[conn.to];
+        if (!bodyA || !bodyB) return;
+        const hasImage = images.some(i => i.id === conn.from || i.id === conn.to);
+        World.add(engine.world, Constraint.create({
+          bodyA, bodyB,
+          length: hasImage ? 280 : 150,
+          stiffness: 0.006,
+          damping: 0.12,
+        }));
+      });
+    }
+
+    function syncPhysicsToDOM() {
+      [...ideas, ...images].forEach(node => {
+        const body = matterBodies[node.id];
+        if (!body || (dragState && dragState.id === node.id)) return;
+        const card = getNodeCard(node.id);
+        if (!card) return;
+        const s = getNodeScale(node.id);
+        node.x = body.position.x - (card.offsetWidth * s) / 2;
+        node.y = body.position.y - (card.offsetHeight * s) / 2;
+        card.style.left = node.x + 'px';
+        card.style.top = node.y + 'px';
+      });
+      renderWires();
+    }
+
+    function physicsLoop() {
+      Engine.update(engine, 1000 / 60);
+      syncPhysicsToDOM();
+
+      let totalMotion = 0;
+      Object.values(matterBodies).forEach(b => {
+        if (!b.isStatic) totalMotion += Math.abs(b.velocity.x) + Math.abs(b.velocity.y);
+      });
+
+      if (totalMotion > 0.05 || dragState) {
+        requestAnimationFrame(physicsLoop);
+      } else {
+        physicsActive = false;
+        Object.values(matterBodies).forEach(b => Body.setVelocity(b, { x: 0, y: 0 }));
+      }
+    }
+
+    function startPhysics() {
+      if (physicsActive) return;
+      physicsActive = true;
+      requestAnimationFrame(physicsLoop);
+    }
+
+    function applyTransform() {
+      $('#canvas-surface').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      $('#zoom-display').textContent = Math.round(zoom * 100) + '%';
+    }
+
+    function getSocketPos(nodeId, side) {
+      const node = findNode(nodeId);
+      const card = getNodeCard(nodeId);
+      if (!card || !node) return { x: 0, y: 0 };
+      const s = getNodeScale(nodeId);
+      const w = card.offsetWidth * s, h = card.offsetHeight * s;
+      const cx = node.x, cy = node.y;
+      if (side === 'top')    return { x: cx + w/2, y: cy };
+      if (side === 'bottom') return { x: cx + w/2, y: cy + h };
+      if (side === 'left')   return { x: cx, y: cy + h/2 };
+      if (side === 'right')  return { x: cx + w, y: cy + h/2 };
+      return { x: cx, y: cy };
+    }
+
+    function renderWires() {
+      const svg = $('#wires-svg');
+      svg.innerHTML = '';
+      connections.forEach((conn, i) => {
+        const a = getSocketPos(conn.from, conn.fromSide);
+        const b = getSocketPos(conn.to, conn.toSide);
+        const dx = Math.abs(b.x - a.x) * 0.4;
+        const dy = Math.abs(b.y - a.y) * 0.4;
+        let c1x = a.x, c1y = a.y, c2x = b.x, c2y = b.y;
+        if (conn.fromSide === 'right')  c1x += dx;
+        if (conn.fromSide === 'left')   c1x -= dx;
+        if (conn.fromSide === 'top')    c1y -= dy;
+        if (conn.fromSide === 'bottom') c1y += dy;
+        if (conn.toSide === 'right')    c2x += dx;
+        if (conn.toSide === 'left')     c2x -= dx;
+        if (conn.toSide === 'top')      c2y -= dy;
+        if (conn.toSide === 'bottom')   c2y += dy;
+
+        const d = `M${a.x},${a.y} C${c1x},${c1y} ${c2x},${c2y} ${b.x},${b.y}`;
+
+        const hitPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        hitPath.setAttribute('d', d);
+        hitPath.setAttribute('fill', 'none');
+        hitPath.setAttribute('stroke', 'transparent');
+        hitPath.setAttribute('stroke-width', '14');
+        hitPath.setAttribute('class', 'wire-hit');
+        hitPath.addEventListener('click', (e) => {
+          e.stopPropagation();
+          connections.splice(i, 1);
+          updateCardScales();
+          renderWires();
+          startPhysics();
+        });
+
+        const visPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        visPath.setAttribute('d', d);
+        visPath.setAttribute('fill', 'none');
+        visPath.setAttribute('stroke', 'rgba(0,0,0,0.2)');
+        visPath.setAttribute('stroke-width', '2');
+        visPath.setAttribute('class', 'wire-visible');
+
+        svg.appendChild(hitPath);
+        svg.appendChild(visPath);
+      });
+    }
+
+    function renderCards() {
+      const surface = $('#canvas-surface');
+      $$('.idea-card').forEach(c => c.remove());
+      $$('.image-card').forEach(c => c.remove());
+
+      ideas.forEach(idea => {
+        const connCount = getConnectionCount(idea.id);
+        const scale = 1 + Math.min(connCount, 5) * 0.12;
+        nodeScales[idea.id] = scale;
+        const card = document.createElement('div');
+        card.className = 'idea-card';
+        card.dataset.id = idea.id;
+        card.style.left = idea.x + 'px';
+        card.style.top = idea.y + 'px';
+        card.style.transform = `scale(${scale})`;
+        card.style.transformOrigin = 'top left';
+
+        card.innerHTML = `
+          <span class="text-sm font-semibold leading-snug">${idea.name}</span>
+          <button class="idea-edit-btn btn btn-xs btn-ghost btn-circle" onclick="event.stopPropagation();openIdeaModal(${idea.id})">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </button>
+          <div class="socket top" data-id="${idea.id}" data-side="top"></div>
+          <div class="socket right" data-id="${idea.id}" data-side="right"></div>
+          <div class="socket bottom" data-id="${idea.id}" data-side="bottom"></div>
+          <div class="socket left" data-id="${idea.id}" data-side="left"></div>
+        `;
+
+        card.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button') || e.target.closest('.socket')) return;
+          e.preventDefault();
+          dragState = { id: idea.id, startX: e.clientX, startY: e.clientY, origX: idea.x, origY: idea.y };
+          card.classList.add('dragging');
+          const body = matterBodies[idea.id];
+          if (body) Body.setStatic(body, true);
+        });
+
+        surface.appendChild(card);
+      });
+
+      images.forEach(img => {
+        const connCount = getConnectionCount(img.id);
+        const scale = 1 + Math.min(connCount, 5) * 0.12;
+        nodeScales[img.id] = scale;
+        const card = document.createElement('div');
+        card.className = 'image-card';
+        card.dataset.id = img.id;
+        card.style.left = img.x + 'px';
+        card.style.top = img.y + 'px';
+        card.style.width = (img.width || 200) + 'px';
+        card.style.transform = `scale(${scale})`;
+        card.style.transformOrigin = 'top left';
+
+        const hasLabel = img.label && img.label.trim();
+        card.innerHTML = `
+          <img src="${img.url}" draggable="false" style="width:100%;display:block;${hasLabel ? '' : 'border-radius:12px;'}pointer-events:none;" onerror="this.style.display='none'" />
+          ${hasLabel ? `<div class="px-3 py-2 text-xs font-medium text-center truncate">${img.label}</div>` : ''}
+          <button class="image-edit-btn btn btn-xs btn-ghost btn-circle" onclick="event.stopPropagation();openImageModal(${img.id})">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </button>
+          <div class="socket top" data-id="${img.id}" data-side="top"></div>
+          <div class="socket right" data-id="${img.id}" data-side="right"></div>
+          <div class="socket bottom" data-id="${img.id}" data-side="bottom"></div>
+          <div class="socket left" data-id="${img.id}" data-side="left"></div>
+        `;
+
+        card.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button') || e.target.closest('.socket')) return;
+          e.preventDefault();
+          dragState = { id: img.id, startX: e.clientX, startY: e.clientY, origX: img.x, origY: img.y };
+          card.classList.add('dragging');
+          const body = matterBodies[img.id];
+          if (body) Body.setStatic(body, true);
+        });
+
+        surface.appendChild(card);
+      });
+
+      $$('.socket').forEach(sock => {
+        sock.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          wireState = {
+            fromId: parseInt(sock.dataset.id),
+            fromSide: sock.dataset.side,
+          };
+        });
+      });
+
+      createPhysicsWorld();
+      requestAnimationFrame(renderWires);
+    }
+
+    // --- Mouse events ---
+
+    document.addEventListener('mousemove', (e) => {
+      if (dragState) {
+        const dx = (e.clientX - dragState.startX) / zoom;
+        const dy = (e.clientY - dragState.startY) / zoom;
+        const node = findNode(dragState.id);
+        node.x = dragState.origX + dx;
+        node.y = dragState.origY + dy;
+        const card = getNodeCard(dragState.id);
+        card.style.left = node.x + 'px';
+        card.style.top = node.y + 'px';
+        const body = matterBodies[dragState.id];
+        const s = getNodeScale(dragState.id);
+        if (body) Body.setPosition(body, { x: node.x + (card.offsetWidth * s) / 2, y: node.y + (card.offsetHeight * s) / 2 });
+        renderWires();
+        startPhysics();
+        return;
+      }
+
+      if (wireState) {
+        const svg = $('#temp-wire-svg');
+        const a = getSocketPos(wireState.fromId, wireState.fromSide);
+        const area = $('#canvas-area').getBoundingClientRect();
+        const sx = (a.x * zoom) + panX + area.left;
+        const sy = (a.y * zoom) + panY + area.top;
+        svg.innerHTML = `<line x1="${sx}" y1="${sy}" x2="${e.clientX}" y2="${e.clientY}" stroke="rgba(0,0,0,0.3)" stroke-width="2" stroke-dasharray="6,4"/>`;
+        return;
+      }
+
+      if (panState) {
+        panX = panState.origPanX + (e.clientX - panState.startX);
+        panY = panState.origPanY + (e.clientY - panState.startY);
+        applyTransform();
+      }
+    });
+
+    document.addEventListener('mouseup', (e) => {
+      if (dragState) {
+        const body = matterBodies[dragState.id];
+        if (body) {
+          Body.setStatic(body, false);
+          Body.setVelocity(body, { x: 0, y: 0 });
+        }
+        const card = getNodeCard(dragState.id);
+        if (card) card.classList.remove('dragging');
+        dragState = null;
+      }
+
+      if (wireState) {
+        $('#temp-wire-svg').innerHTML = '';
+        const target = e.target.closest('.socket');
+        if (target) {
+          const toId = parseInt(target.dataset.id);
+          const toSide = target.dataset.side;
+          if (toId !== wireState.fromId) {
+            const exists = connections.some(c =>
+              (c.from === wireState.fromId && c.to === toId) ||
+              (c.from === toId && c.to === wireState.fromId)
+            );
+            if (!exists) {
+              connections.push({ from: wireState.fromId, fromSide: wireState.fromSide, to: toId, toSide: toSide });
+              updateCardScales();
+              renderWires();
+              startPhysics();
+            }
+          }
+        }
+        wireState = null;
+      }
+
+      if (panState) {
+        $('#canvas-area').classList.remove('panning');
+        panState = null;
+      }
+    });
+
+    $('#canvas-area').addEventListener('mousedown', (e) => {
+      if (e.target.closest('.idea-card') || e.target.closest('.image-card') || e.target.closest('button') || e.target.closest('.socket') || e.target.closest('#zoom-controls')) return;
+      panState = { startX: e.clientX, startY: e.clientY, origPanX: panX, origPanY: panY };
+      $('#canvas-area').classList.add('panning');
+    });
+
+    // --- Zoom ---
+
+    $('#canvas-area').addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const area = $('#canvas-area').getBoundingClientRect();
+      const mx = e.clientX - area.left;
+      const my = e.clientY - area.top;
+
+      const oldZoom = zoom;
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom * delta));
+
+      panX = mx - (mx - panX) * (zoom / oldZoom);
+      panY = my - (my - panY) * (zoom / oldZoom);
+
+      applyTransform();
+    }, { passive: false });
+
+    // --- CRUD ---
+
+    function addIdea() {
+      const x = (-panX + $('#canvas-area').clientWidth / 2) / zoom - 80 + (Math.random() - 0.5) * 200;
+      const y = (-panY + $('#canvas-area').clientHeight / 2) / zoom - 20 + (Math.random() - 0.5) * 200;
+      editingId = null;
+      $('#modal-title').textContent = 'New Idea';
+      $('#modal-name').value = '';
+      $('#modal-notes').value = '';
+      $('#idea-modal').style.display = 'flex';
+      $('#idea-modal').dataset.spawnX = Math.round(x);
+      $('#idea-modal').dataset.spawnY = Math.round(y);
+    }
+
+    function openIdeaModal(id) {
+      editingId = id;
+      const idea = ideas.find(i => i.id === id);
+      $('#modal-title').textContent = 'Edit Idea';
+      $('#modal-name').value = idea.name;
+      $('#modal-notes').value = idea.notes;
+      $('#idea-modal').style.display = 'flex';
+    }
+
+    function closeIdeaModal() {
+      $('#idea-modal').style.display = 'none';
+      editingId = null;
+    }
+
+    function saveIdea() {
+      const name = $('#modal-name').value.trim();
+      if (!name) return;
+      const notes = $('#modal-notes').value.trim();
+      if (editingId) {
+        const idea = ideas.find(i => i.id === editingId);
+        idea.name = name;
+        idea.notes = notes;
+      } else {
+        const modal = $('#idea-modal');
+        ideas.push({ id: nextId++, name, notes, x: parseInt(modal.dataset.spawnX) || 300, y: parseInt(modal.dataset.spawnY) || 300 });
+      }
+      closeIdeaModal();
+      renderCards();
+    }
+
+    function deleteIdea() {
+      if (!editingId) return;
+      ideas = ideas.filter(i => i.id !== editingId);
+      connections = connections.filter(c => c.from !== editingId && c.to !== editingId);
+      closeIdeaModal();
+      renderCards();
+    }
+
+    function addImage() {
+      const x = (-panX + $('#canvas-area').clientWidth / 2) / zoom - 100 + (Math.random() - 0.5) * 200;
+      const y = (-panY + $('#canvas-area').clientHeight / 2) / zoom - 75 + (Math.random() - 0.5) * 200;
+      editingImageId = null;
+      $('#img-modal-title').textContent = 'Add Image';
+      $('#img-modal-url').value = '';
+      $('#img-modal-label').value = '';
+      $('#img-preview-wrap').style.display = 'none';
+      $('#img-delete-btn').style.display = 'none';
+      $('#image-modal').style.display = 'flex';
+      $('#image-modal').dataset.spawnX = Math.round(x);
+      $('#image-modal').dataset.spawnY = Math.round(y);
+    }
+
+    function openImageModal(id) {
+      editingImageId = id;
+      const img = images.find(i => i.id === id);
+      $('#img-modal-title').textContent = 'Edit Image';
+      $('#img-modal-url').value = img.url;
+      $('#img-modal-label').value = img.label || '';
+      if (img.url) {
+        $('#img-preview').src = img.url;
+        $('#img-preview-wrap').style.display = 'flex';
+      } else {
+        $('#img-preview-wrap').style.display = 'none';
+      }
+      $('#img-delete-btn').style.display = '';
+      $('#image-modal').style.display = 'flex';
+    }
+
+    function closeImageModal() {
+      $('#image-modal').style.display = 'none';
+      editingImageId = null;
+    }
+
+    function saveImage() {
+      const url = $('#img-modal-url').value.trim();
+      if (!url) return;
+      const label = $('#img-modal-label').value.trim();
+      if (editingImageId) {
+        const img = images.find(i => i.id === editingImageId);
+        img.url = url;
+        img.label = label;
+      } else {
+        const modal = $('#image-modal');
+        images.push({ id: nextId++, url, label, x: parseInt(modal.dataset.spawnX) || 300, y: parseInt(modal.dataset.spawnY) || 300, width: 200 });
+      }
+      closeImageModal();
+      renderCards();
+    }
+
+    function deleteImage() {
+      if (!editingImageId) return;
+      images = images.filter(i => i.id !== editingImageId);
+      connections = connections.filter(c => c.from !== editingImageId && c.to !== editingImageId);
+      closeImageModal();
+      renderCards();
+    }
+
+    function handleImageFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        $('#img-modal-url').value = ev.target.result;
+        $('#img-preview').src = ev.target.result;
+        $('#img-preview-wrap').style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    $('#img-modal-url').addEventListener('input', function() {
+      const url = this.value.trim();
+      const prev = $('#img-preview');
+      if (url && !url.startsWith('data:')) {
+        prev.onload = () => { $('#img-preview-wrap').style.display = 'flex'; };
+        prev.onerror = () => { $('#img-preview-wrap').style.display = 'none'; };
+        prev.src = url;
+      } else if (!url) {
+        $('#img-preview-wrap').style.display = 'none';
+      }
+    });
+
+    function zoomIn() {
+      const area = $('#canvas-area').getBoundingClientRect();
+      const cx = area.width / 2, cy = area.height / 2;
+      const oldZoom = zoom;
+      zoom = Math.min(ZOOM_MAX, zoom * 1.2);
+      panX = cx - (cx - panX) * (zoom / oldZoom);
+      panY = cy - (cy - panY) * (zoom / oldZoom);
+      applyTransform();
+    }
+
+    function zoomOut() {
+      const area = $('#canvas-area').getBoundingClientRect();
+      const cx = area.width / 2, cy = area.height / 2;
+      const oldZoom = zoom;
+      zoom = Math.max(ZOOM_MIN, zoom / 1.2);
+      panX = cx - (cx - panX) * (zoom / oldZoom);
+      panY = cy - (cy - panY) * (zoom / oldZoom);
+      applyTransform();
+    }
+
+    applyTransform();
+    renderCards();
+    startPhysics();
+  </script>
+</body>
+</html>

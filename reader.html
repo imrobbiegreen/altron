@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="lofi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altron — Reader</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
+    .sidebar-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .article-row { transition: background-color 0.1s ease; }
+    .article-row:hover { background-color: oklch(var(--b3)); }
+    .article-row.active { background-color: oklch(var(--b3)); }
+
+    .prose-reader h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; margin: 0 0 1rem; }
+    .prose-reader h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.3; margin: 2rem 0 0.75rem; }
+    .prose-reader h3 { font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin: 1.5rem 0 0.5rem; }
+    .prose-reader p { margin: 0 0 1rem; line-height: 1.75; }
+    .prose-reader ul, .prose-reader ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+    .prose-reader li { margin-bottom: 0.35rem; line-height: 1.7; }
+    .prose-reader ul { list-style-type: disc; }
+    .prose-reader ol { list-style-type: decimal; }
+    .prose-reader blockquote {
+      border-left: 3px solid currentColor;
+      padding: 0.5rem 0 0.5rem 1.25rem;
+      margin: 1rem 0;
+      opacity: 0.75;
+      font-style: italic;
+    }
+    .prose-reader code {
+      background: oklch(var(--b3));
+      padding: 0.15em 0.4em;
+      font-size: 0.875em;
+      font-family: ui-monospace, monospace;
+    }
+    .prose-reader pre {
+      background: oklch(var(--b3));
+      padding: 1rem;
+      overflow-x: auto;
+      margin: 0 0 1rem;
+      font-size: 0.875rem;
+    }
+    .prose-reader pre code { background: none; padding: 0; }
+    .prose-reader img { max-width: 100%; margin: 1rem 0; }
+    .prose-reader a { text-decoration: underline; text-underline-offset: 2px; }
+    .prose-reader a:hover { opacity: 0.7; }
+    .prose-reader hr { border: none; border-top: 1px solid oklch(var(--bc) / 0.15); margin: 2rem 0; }
+    .prose-reader iframe { width: 100%; aspect-ratio: 16/9; margin: 1rem 0; border: 0; }
+
+    mark.user-highlight {
+      background: rgba(250, 204, 21, 0.35);
+      padding: 0.05em 0;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    mark.user-highlight:hover { background: rgba(250, 204, 21, 0.55); }
+
+    #highlight-tooltip { position: fixed; z-index: 100; display: none; }
+
+    #highlights-drawer {
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 360px;
+      z-index: 50;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+    }
+    #highlights-drawer.open { transform: translateX(0); }
+  </style>
+</head>
+<body class="font-sans bg-base-200">
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-base-300 flex flex-col border-r border-base-content/10 shrink-0">
+      <div class="p-5 border-b border-base-content/10">
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Altron
+        </h1>
+      </div>
+      <nav class="flex-1 p-3">
+        <ul class="menu gap-1">
+          <li>
+            <a class="nav-item" href="index.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+              Work Tasks
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="bills.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Bills
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="spending.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+              Spending
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="leisure.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Leisure
+            </a>
+          </li>
+          <li>
+            <a class="nav-item active font-medium" href="reader.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              Reader
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="projects.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              Personal Projects
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="ideas.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              Ideas
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="braindump.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              Brain Dump
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">
+        v0.1 prototype
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <!-- Top Bar -->
+      <header class="bg-base-300/50 backdrop-blur border-b border-base-content/10 px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-2xl font-bold">Reader</h2>
+          <p class="text-sm text-base-content/60 mt-0.5">Saved articles &amp; highlights</p>
+        </div>
+        <div class="flex items-center gap-5">
+          <button onclick="toggleHighlightsDrawer()" class="flex items-center gap-2 text-right group cursor-pointer">
+            <div>
+              <div class="text-xs text-base-content/50 uppercase tracking-wide">Highlights</div>
+              <div id="total-highlights-count" class="text-lg font-bold"></div>
+            </div>
+          </button>
+        </div>
+      </header>
+
+      <!-- Reader Layout -->
+      <div class="flex-1 flex overflow-hidden relative">
+        <!-- Article Inbox (left panel) -->
+        <div class="w-80 shrink-0 border-r border-base-content/10 flex flex-col bg-base-100">
+          <div class="flex border-b border-base-content/10 shrink-0">
+            <button class="filter-tab flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide text-center transition-colors" data-filter="unread" onclick="setFilter('unread')">Unread</button>
+            <button class="filter-tab flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide text-center transition-colors" data-filter="read" onclick="setFilter('read')">Read</button>
+            <button class="filter-tab flex-1 py-2.5 text-xs font-semibold uppercase tracking-wide text-center transition-colors" data-filter="archived" onclick="setFilter('archived')">Archived</button>
+          </div>
+          <div id="article-list" class="flex-1 overflow-auto"></div>
+        </div>
+
+        <!-- Article View (right panel) -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+          <div id="article-toolbar" class="shrink-0 border-b border-base-content/10 px-6 py-2.5 flex items-center gap-2" style="display:none">
+            <button onclick="cycleStatus()" id="status-btn" class="btn btn-xs btn-outline"></button>
+            <button onclick="archiveArticle()" id="archive-btn" class="btn btn-xs btn-outline">Archive</button>
+            <div class="flex-1"></div>
+            <span id="highlight-count" class="text-xs text-base-content/40"></span>
+          </div>
+          <div id="article-view" class="flex-1 overflow-auto">
+            <div id="empty-state" class="flex items-center justify-center h-full text-base-content/30">
+              <div class="text-center">
+                <svg class="w-12 h-12 mx-auto mb-3 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <div class="text-sm font-medium">Select an article to read</div>
+              </div>
+            </div>
+            <div id="article-content" class="hidden max-w-2xl mx-auto px-8 py-10">
+              <div id="article-source" class="text-xs font-semibold uppercase tracking-wide text-base-content/40 mb-2"></div>
+              <div id="article-body" class="prose-reader text-base text-base-content/85"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Highlights Drawer (slides over article content) -->
+        <div id="highlights-drawer" class="bg-base-100 border-l border-base-content/10 flex flex-col shadow-2xl">
+          <div class="shrink-0 px-5 py-4 border-b border-base-content/10 flex items-center justify-between">
+            <h3 class="font-bold text-sm uppercase tracking-wide">All Highlights</h3>
+            <button onclick="toggleHighlightsDrawer()" class="btn btn-xs btn-ghost btn-circle">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div id="highlights-list" class="flex-1 overflow-auto"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Highlight tooltip -->
+  <div id="highlight-tooltip">
+    <button onclick="addHighlight()" class="btn btn-xs btn-neutral shadow-lg">
+      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+      Highlight
+    </button>
+  </div>
+
+  <!-- Highlight Detail Modal -->
+  <div id="hl-modal-overlay" style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.45)" onclick="closeHlModal()"></div>
+    <div class="bg-base-100 w-11/12 max-w-lg shadow-2xl overflow-hidden" style="position:relative;z-index:10">
+      <div class="border-b border-base-content/10 px-6 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wide text-base-content/40" id="hl-modal-source"></div>
+          <h3 class="font-bold" id="hl-modal-title"></h3>
+        </div>
+        <button onclick="closeHlModal()" class="btn btn-sm btn-circle btn-ghost">✕</button>
+      </div>
+      <div class="p-6">
+        <div class="border-l-3 border-yellow-400 pl-4 py-2 bg-yellow-400/5">
+          <p id="hl-modal-text" class="text-base leading-relaxed"></p>
+        </div>
+        <div class="flex gap-2 mt-5">
+          <button onclick="hlModalGoToArticle()" class="btn btn-sm btn-neutral flex-1">Open Article</button>
+          <button onclick="hlModalRemove()" class="btn btn-sm btn-outline btn-error">Remove</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const articles = [
+      {
+        id: 1,
+        title: 'The Case for Boring Technology',
+        source: 'boringtechnology.club',
+        savedAt: '2026-03-09',
+        status: 'unread',
+        highlights: [],
+        markdown: `# The Case for Boring Technology
+
+The point of this document is to help us think about technology choices. We want to make good choices, and we want to understand the tradeoffs.
+
+## The Innovation Tokens Model
+
+Let's say every company gets about three innovation tokens. You can spend these on doing something interesting — adopting a new database, using a new programming language, deploying a novel service architecture.
+
+> "Boring" should not be conflated with "bad." There is a boring way to do almost everything, and that boring way is usually the best.
+
+The way you use your innovation tokens matters a lot. If you choose to write your Ruby application on Postgres, and deploy it on AWS, those are all **boring choices**. You haven't spent any innovation tokens. You can now go do something genuinely novel.
+
+![Server room infrastructure](https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&h=400&fit=crop)
+
+### Why This Matters
+
+- Every new technology has a cost of understanding
+- Operational knowledge is expensive and hard-won
+- Integration points multiply complexity
+- Most business problems don't require cutting-edge solutions
+
+## The Decision Framework
+
+Before adopting any new technology, ask:
+
+1. **What problem does this solve?** Be specific and concrete.
+2. **What are the operational costs?** Who will maintain it at 3am?
+3. **Is there a boring alternative?** Usually there is, and it's fine.
+
+The most successful engineering teams are the ones who understand that technology choice is not about what's *interesting* — it's about what's *appropriate*.
+
+Here's a great talk by Dan McKinley on this very topic:
+
+<iframe src="https://www.youtube.com/embed/Pz4e1-MVpFE" allowfullscreen></iframe>
+
+## Conclusion
+
+Pick the technology that lets you focus on your actual business problems. Pick the technology that your team already knows. Pick the technology that has a decade of production hardening. In other words: **pick boring technology**.
+
+![Simple whiteboard architecture sketch](https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=800&h=400&fit=crop)`
+      },
+      {
+        id: 2,
+        title: 'How to Build a Second Brain',
+        source: 'fortelabs.com',
+        savedAt: '2026-03-08',
+        status: 'unread',
+        highlights: [],
+        markdown: `# How to Build a Second Brain
+
+A Second Brain is a personal knowledge management system. It's a methodology for saving and systematically reminding us of the ideas, inspirations, insights, and connections we've gained through our experience.
+
+![Organized notebook and desk setup](https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&h=400&fit=crop)
+
+## The CODE Method
+
+The system follows four steps:
+
+1. **Capture** — Keep what resonates
+2. **Organize** — Save for actionability
+3. **Distill** — Find the essence
+4. **Express** — Show your work
+
+### Capture
+
+Not everything is worth saving. You should only capture things that are:
+
+- **Inspiring** — ideas that genuinely excite you
+- **Useful** — information you'll need for current projects
+- **Personal** — things connected to your own experience
+- **Surprising** — things that challenge your existing understanding
+
+> Your notes are not just a record of what you've consumed. They are a living, breathing representation of your thinking.
+
+### Organize with PARA
+
+PARA stands for:
+
+- **Projects** — Short-term efforts with a deadline
+- **Areas** — Long-term responsibilities
+- **Resources** — Topics of ongoing interest
+- **Archives** — Inactive items from the other categories
+
+This is not a filing system. It's an action-oriented system. Everything is organized by *when* you'll use it, not *what* it is.
+
+Tiago Forte explains the full methodology here:
+
+<iframe src="https://www.youtube.com/embed/K-ssUVyfn5g" allowfullscreen></iframe>
+
+## Progressive Summarization
+
+The key technique is progressive summarization — distilling notes in layers over time:
+
+1. Original full note
+2. **Bold** the key passages
+3. ==Highlight== the best of the bold
+4. Write an executive summary
+5. Remix into your own original work
+
+Each layer makes the note more compressed and more useful. You never lose the original — you just add layers of distillation on top.
+
+![Layers of notes and summaries](https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=800&h=400&fit=crop)
+
+## Why It Works
+
+The average person consumes **11 hours of media per day**. Without a system, almost all of that is lost. A Second Brain gives you a way to:
+
+- Build on past thinking instead of starting from scratch
+- Find connections between disparate ideas
+- Create a body of work that compounds over time
+- Free your mind from trying to remember everything`
+      },
+      {
+        id: 3,
+        title: 'The Grug Brained Developer',
+        source: 'grugbrain.dev',
+        savedAt: '2026-03-07',
+        status: 'read',
+        highlights: ['complexity very very bad', 'say no to complexity', 'grug brain not big enough'],
+        markdown: `# The Grug Brained Developer
+
+A layman's guide to thinking the grug way.
+
+![Caveman drawing on wall](https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=800&h=400&fit=crop)
+
+## Introduction
+
+grug brain developer not so smart, but grug brain developer program many long year and learn mass mass things from mass mass mass fail.
+
+grug brain developer try collect all learning into one spot, help other grug brain developer avoid mass mass fail.
+
+## Complexity
+
+> complexity very very bad
+
+given choice between complexity or one diff less diff line code, grug take mass less line code almost every mass time.
+
+complexity is spirit world demon that enter codebase through well-meaning but ultimately unneeded abstraction.
+
+### The Big Observation
+
+grug note mass programming articles say "oh just add abstraction" or "if you just use pattern X" — but grug notice mass mass complexity come from too much abstraction, not too little.
+
+**say no to complexity.** this is number one grug brain developer skill. more say no, more good code be.
+
+### Testing
+
+grug love test. test is friend. test tell grug when grug make mass diff mistake. grug brain not big enough to mass hold diff everything in head, so test do holding for grug.
+
+But grug also know: too many test is also bad. test that test implementation detail, not behavior — that is bad test. when grug refactor, bad test break even though behavior same. grug mass mass mass not like.
+
+## Tools
+
+grug use simple tool:
+
+- text editor (good one)
+- terminal
+- version control (git)
+- maybe container thing
+- simple deploy
+
+grug not need mass mass kubernetes yaml file. grug deploy simple way, grug sleep at night.
+
+Watch a talk about simplicity in software:
+
+<iframe src="https://www.youtube.com/embed/SxdOUGdseq4" allowfullscreen></iframe>
+
+## Conclusion
+
+grug say: keep it simple. you not mass mass smart. none of us mass mass smart. write simple code, write good test, go mass home and mass mass enjoy mass life.`
+      },
+      {
+        id: 4,
+        title: 'Taste is Eating Silicon Valley',
+        source: 'are.na',
+        savedAt: '2026-03-05',
+        status: 'read',
+        highlights: ['Taste is the new moat', 'the ability to choose well is the ultimate skill'],
+        markdown: `# Taste is Eating Silicon Valley
+
+For decades, Silicon Valley has operated under a simple premise: **technology wins**. Build the fastest algorithm, scale the biggest infrastructure, optimize the deepest funnel — and you win.
+
+But something has shifted.
+
+![Minimal design workspace](https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&h=400&fit=crop)
+
+## The Taste Premium
+
+In a world where AI can generate anything, the ability to *choose well* is the ultimate skill. Taste — the ability to discern quality, to curate, to know what to leave out — has become the scarcest resource in technology.
+
+> The best products are not the ones with the most features. They're the ones where someone had the courage to say no.
+
+Consider the difference between:
+
+- A product that does everything adequately
+- A product that does one thing beautifully
+
+Users are choosing the latter. Every time.
+
+### Why Now?
+
+Several forces are converging:
+
+1. **AI commoditizes execution.** When anyone can build anything, *what* you build matters more than *how*.
+2. **Attention is maxed out.** People physically cannot process more information. Curation becomes more valuable than creation.
+3. **Design literacy is rising.** Users have been trained by the best — Apple, Linear, Arc — to expect exceptional craft.
+
+![Clean product design on a screen](https://images.unsplash.com/photo-1545235617-9465d2a55698?w=800&h=400&fit=crop)
+
+## What Taste Looks Like in Practice
+
+Taste is not about aesthetics alone. It's about:
+
+- **Knowing your audience** deeply enough to anticipate needs
+- **Editing ruthlessly** — removing good things to make room for great things
+- **Sweating the details** that most people won't consciously notice but will *feel*
+- **Having a point of view** and being willing to alienate some users to delight others
+
+## The Implication
+
+The next wave of great companies will be built by people who can taste the difference. Not just engineers. Not just designers. People with **judgment**.
+
+The tools are free. The APIs are open. The infrastructure is cheap. What's expensive is knowing what to build and how it should feel.
+
+**Taste is the new moat.**`
+      },
+      {
+        id: 5,
+        title: 'Write Code Every Day',
+        source: 'johnresig.com',
+        savedAt: '2026-02-28',
+        status: 'archived',
+        highlights: ['side projects are easily the things that suffer the most'],
+        markdown: `# Write Code Every Day
+
+Last fall I was in a bit of a funk. I had many projects I wanted to work on but wasn't making progress on any of them.
+
+![Laptop with code on screen at night](https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=800&h=400&fit=crop)
+
+## The Problem
+
+**side projects are easily the things that suffer the most.** When you have a full-time job, side projects get squeezed into evenings and weekends. And those times are exactly when you're least motivated.
+
+I'd work in long bursts — a full weekend here, an evening there — but then go days or weeks without touching the code.
+
+## The Rules
+
+I set some rules for myself:
+
+1. I must write code every day. I can write docs, or blog posts, or other things — but it must be in addition to code.
+2. It must be useful code. No refactoring, no code formatting. It has to be meaningful.
+3. It must be done before midnight.
+4. It must be open source, on GitHub.
+
+## What Happened
+
+The change was dramatic. Within a few weeks:
+
+- My side projects started making real progress
+- I got better at breaking work into small chunks
+- I learned to context-switch more efficiently
+- I stopped over-planning and started doing
+- I became less precious about perfect code
+
+The streak lasted **170 days**. During that time, I shipped more side project code than I had in the entire previous year.
+
+John Resig's talk on productivity and open source:
+
+<iframe src="https://www.youtube.com/embed/KlIVLHvPkkk" allowfullscreen></iframe>
+
+### The Key Insight
+
+The most important thing wasn't the volume of code. It was the **consistency**. When you code every day, the startup cost disappears. You remember where you left off. The code is fresh in your mind. You can make meaningful progress in 30 minutes because you're not spending 20 of those minutes figuring out what you were doing.
+
+![GitHub contribution graph](https://images.unsplash.com/photo-1556075798-4825dfaaf498?w=800&h=400&fit=crop)
+
+## A Warning
+
+This approach isn't for everyone, and it's not sustainable forever. Burnout is real. But as a technique for pushing through a creative block or building momentum on a stalled project, it's remarkably effective.`
+      },
+    ];
+
+    let activeFilter = 'unread';
+    let activeArticleId = null;
+    let currentSelection = null;
+    let drawerOpen = false;
+    let hlModalArticleId = null;
+    let hlModalText = null;
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      renderList();
+    }
+
+    function renderList() {
+      const list = document.getElementById('article-list');
+      list.innerHTML = '';
+
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        const isActive = tab.dataset.filter === activeFilter;
+        tab.style.borderBottom = isActive ? '2px solid currentColor' : '2px solid transparent';
+        tab.style.opacity = isActive ? '1' : '0.4';
+      });
+
+      const filtered = articles.filter(a => a.status === activeFilter);
+      updateTotalHighlights();
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="flex items-center justify-center h-32 text-sm text-base-content/30">No ${activeFilter} articles</div>`;
+        return;
+      }
+
+      filtered.forEach(article => {
+        const row = document.createElement('div');
+        const isActive = article.id === activeArticleId;
+        row.className = `article-row cursor-pointer px-4 py-3 border-b border-base-content/5 ${isActive ? 'active' : ''}`;
+        row.onclick = () => openArticle(article.id);
+
+        const isUnread = article.status === 'unread';
+        const hlCount = article.highlights.length;
+
+        row.innerHTML = `
+          <div class="flex items-start gap-3">
+            ${isUnread ? '<div class="w-2 h-2 bg-base-content mt-1.5 shrink-0" style="border-radius:50%"></div>' : '<div class="w-2 shrink-0"></div>'}
+            <div class="min-w-0 flex-1">
+              <div class="font-semibold text-sm leading-snug ${isUnread ? '' : 'text-base-content/60'} truncate">${article.title}</div>
+              <div class="text-xs text-base-content/40 mt-0.5 flex items-center gap-2">
+                <span>${article.source}</span>
+                <span>&middot;</span>
+                <span>${formatDate(article.savedAt)}</span>
+                ${hlCount > 0 ? `<span>&middot;</span><span>${hlCount} hl</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function updateTotalHighlights() {
+      const total = articles.reduce((s, a) => s + a.highlights.length, 0);
+      document.getElementById('total-highlights-count').textContent = total;
+    }
+
+    function openArticle(id) {
+      activeArticleId = id;
+      const article = articles.find(a => a.id === id);
+      if (!article) return;
+
+      document.getElementById('empty-state').classList.add('hidden');
+      document.getElementById('article-content').classList.remove('hidden');
+      document.getElementById('article-toolbar').style.display = 'flex';
+
+      document.getElementById('article-source').textContent = article.source;
+      document.getElementById('article-body').innerHTML = marked.parse(article.markdown);
+
+      applyHighlights(article);
+      updateToolbar(article);
+      renderList();
+
+      document.getElementById('article-view').scrollTop = 0;
+    }
+
+    function applyHighlights(article) {
+      if (!article.highlights.length) return;
+      const body = document.getElementById('article-body');
+      const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+      article.highlights.forEach(text => {
+        for (const node of textNodes) {
+          const idx = node.textContent.indexOf(text);
+          if (idx === -1) continue;
+          const range = document.createRange();
+          range.setStart(node, idx);
+          range.setEnd(node, idx + text.length);
+          const mark = document.createElement('mark');
+          mark.className = 'user-highlight';
+          mark.dataset.text = text;
+          mark.onclick = (e) => {
+            e.stopPropagation();
+            if (confirm('Remove this highlight?')) {
+              removeHighlight(article.id, text);
+            }
+          };
+          range.surroundContents(mark);
+          break;
+        }
+      });
+    }
+
+    function updateToolbar(article) {
+      const statusBtn = document.getElementById('status-btn');
+      const archiveBtn = document.getElementById('archive-btn');
+      const hlCount = document.getElementById('highlight-count');
+
+      statusBtn.textContent = article.status === 'unread' ? 'Mark as Read' : 'Mark as Unread';
+      archiveBtn.textContent = article.status === 'archived' ? 'Unarchive' : 'Archive';
+
+      const n = article.highlights.length;
+      hlCount.textContent = n > 0 ? `${n} highlight${n > 1 ? 's' : ''}` : '';
+    }
+
+    function cycleStatus() {
+      const article = articles.find(a => a.id === activeArticleId);
+      if (!article) return;
+      article.status = article.status === 'unread' ? 'read' : 'unread';
+      updateToolbar(article);
+      renderList();
+    }
+
+    function archiveArticle() {
+      const article = articles.find(a => a.id === activeArticleId);
+      if (!article) return;
+      article.status = article.status === 'archived' ? 'read' : 'archived';
+      updateToolbar(article);
+      renderList();
+    }
+
+    function addHighlight() {
+      const article = articles.find(a => a.id === activeArticleId);
+      if (!article || !currentSelection) return;
+      const text = currentSelection.toString().trim();
+      if (!text || article.highlights.includes(text)) return;
+      article.highlights.push(text);
+      hideTooltip();
+      openArticle(article.id);
+    }
+
+    function removeHighlight(articleId, text) {
+      const article = articles.find(a => a.id === articleId);
+      if (!article) return;
+      article.highlights = article.highlights.filter(h => h !== text);
+      openArticle(article.id);
+      if (drawerOpen) renderHighlightsDrawer();
+    }
+
+    function hideTooltip() {
+      document.getElementById('highlight-tooltip').style.display = 'none';
+      currentSelection = null;
+    }
+
+    // --- Highlights Drawer ---
+
+    function toggleHighlightsDrawer() {
+      drawerOpen = !drawerOpen;
+      const drawer = document.getElementById('highlights-drawer');
+      if (drawerOpen) {
+        renderHighlightsDrawer();
+        drawer.classList.add('open');
+      } else {
+        drawer.classList.remove('open');
+      }
+    }
+
+    function renderHighlightsDrawer() {
+      const list = document.getElementById('highlights-list');
+      const allHighlights = [];
+      articles.forEach(article => {
+        article.highlights.forEach(text => {
+          allHighlights.push({ articleId: article.id, title: article.title, source: article.source, text });
+        });
+      });
+
+      if (allHighlights.length === 0) {
+        list.innerHTML = `<div class="flex items-center justify-center h-32 text-sm text-base-content/30">No highlights yet</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      allHighlights.forEach(hl => {
+        const row = document.createElement('div');
+        row.className = 'px-5 py-4 border-b border-base-content/5 cursor-pointer hover:bg-base-200 transition-colors';
+        row.onclick = () => openHlModal(hl.articleId, hl.text);
+        row.innerHTML = `
+          <div class="border-l-2 border-yellow-400 pl-3 mb-2">
+            <p class="text-sm leading-relaxed line-clamp-3">${hl.text}</p>
+          </div>
+          <div class="text-xs text-base-content/40 truncate">${hl.title} &middot; ${hl.source}</div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    // --- Highlight Detail Modal ---
+
+    function openHlModal(articleId, text) {
+      hlModalArticleId = articleId;
+      hlModalText = text;
+      const article = articles.find(a => a.id === articleId);
+      document.getElementById('hl-modal-source').textContent = article.source;
+      document.getElementById('hl-modal-title').textContent = article.title;
+      document.getElementById('hl-modal-text').textContent = text;
+      document.getElementById('hl-modal-overlay').style.display = 'flex';
+    }
+
+    function closeHlModal() {
+      document.getElementById('hl-modal-overlay').style.display = 'none';
+      hlModalArticleId = null;
+      hlModalText = null;
+    }
+
+    function hlModalGoToArticle() {
+      const id = hlModalArticleId;
+      closeHlModal();
+      if (drawerOpen) toggleHighlightsDrawer();
+      const article = articles.find(a => a.id === id);
+      if (article) {
+        activeFilter = article.status;
+        openArticle(id);
+      }
+    }
+
+    function hlModalRemove() {
+      if (hlModalArticleId && hlModalText) {
+        removeHighlight(hlModalArticleId, hlModalText);
+      }
+      closeHlModal();
+      renderHighlightsDrawer();
+      updateTotalHighlights();
+    }
+
+    // --- Selection listeners ---
+
+    document.addEventListener('mouseup', (e) => {
+      const tooltip = document.getElementById('highlight-tooltip');
+      const articleBody = document.getElementById('article-body');
+      if (!articleBody || !activeArticleId) return;
+      if (tooltip.contains(e.target)) return;
+
+      const sel = window.getSelection();
+      const text = sel.toString().trim();
+
+      if (text.length > 2 && articleBody.contains(sel.anchorNode)) {
+        currentSelection = sel.getRangeAt(0).cloneRange();
+        const rect = sel.getRangeAt(0).getBoundingClientRect();
+        tooltip.style.display = 'block';
+        tooltip.style.top = (rect.top - 40) + 'px';
+        tooltip.style.left = (rect.left + rect.width / 2 - 50) + 'px';
+      } else {
+        hideTooltip();
+      }
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      const tooltip = document.getElementById('highlight-tooltip');
+      if (!tooltip.contains(e.target)) hideTooltip();
+    });
+
+    renderList();
+  </script>
+</body>
+</html>

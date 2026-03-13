@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="lofi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altron — Spending</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
+    .sidebar-icon { width: 20px; height: 20px; flex-shrink: 0; }
+    .day-col { min-height: 400px; }
+    .tx-row:hover { background: rgba(0,0,0,0.02); }
+    .inline-form input:focus { outline: none; }
+  </style>
+</head>
+<body class="font-sans bg-base-200">
+
+  <div class="flex h-screen overflow-hidden">
+    <aside class="w-64 bg-base-300 flex flex-col border-r border-base-content/10 shrink-0">
+      <div class="p-5 border-b border-base-content/10">
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Altron
+        </h1>
+      </div>
+      <nav class="flex-1 p-3">
+        <ul class="menu gap-1">
+          <li><a class="nav-item" href="index.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>Work Tasks</a></li>
+          <li><a class="nav-item" href="bills.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Bills</a></li>
+          <li><a class="nav-item active font-medium" href="spending.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>Spending</a></li>
+          <li><a class="nav-item" href="leisure.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Leisure</a></li>
+          <li><a class="nav-item" href="reader.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>Reader</a></li>
+          <li><a class="nav-item" href="projects.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>Personal Projects</a></li>
+          <li><a class="nav-item" href="ideas.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>Ideas</a></li>
+          <li><a class="nav-item" href="braindump.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Brain Dump</a></li>
+        </ul>
+      </nav>
+      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">v0.1 prototype</div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <header class="bg-base-300/50 backdrop-blur border-b border-base-content/10 px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-2xl font-bold">Spending</h2>
+          <p class="text-sm text-base-content/60 mt-0.5">Track daily transactions</p>
+        </div>
+        <div class="flex items-center gap-6">
+          <div class="text-right">
+            <div class="text-xs text-base-content/50 uppercase tracking-wide font-semibold">This Week</div>
+            <div id="week-total" class="text-lg font-bold"></div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-base-content/50 uppercase tracking-wide font-semibold">Daily Avg</div>
+            <div id="daily-avg" class="text-lg font-bold"></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-x-auto overflow-y-auto p-6">
+        <div id="day-columns" class="flex gap-4 items-start"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let transactions = [
+      { id: 1,  name: 'Morning coffee',      amount: 5.50,   date: '2026-03-12' },
+      { id: 2,  name: 'Grocery run',          amount: 67.23,  date: '2026-03-12' },
+      { id: 3,  name: 'Gas station',          amount: 48.00,  date: '2026-03-12' },
+      { id: 4,  name: 'Lunch with team',      amount: 18.75,  date: '2026-03-11' },
+      { id: 5,  name: 'Amazon order',         amount: 34.99,  date: '2026-03-11' },
+      { id: 6,  name: 'Parking meter',        amount: 3.00,   date: '2026-03-11' },
+      { id: 7,  name: 'Dry cleaning',         amount: 22.00,  date: '2026-03-11' },
+      { id: 8,  name: 'Coffee beans',         amount: 16.50,  date: '2026-03-10' },
+      { id: 9,  name: 'Uber ride',            amount: 12.40,  date: '2026-03-10' },
+      { id: 10, name: 'Pharmacy',             amount: 8.99,   date: '2026-03-10' },
+      { id: 11, name: 'Movie tickets',        amount: 28.00,  date: '2026-03-09' },
+      { id: 12, name: 'Popcorn & drinks',     amount: 14.50,  date: '2026-03-09' },
+      { id: 13, name: 'Hardware store',        amount: 45.67,  date: '2026-03-08' },
+      { id: 14, name: 'Takeout dinner',       amount: 32.10,  date: '2026-03-08' },
+      { id: 15, name: 'Dog food',             amount: 54.99,  date: '2026-03-07' },
+      { id: 16, name: 'Vet visit copay',      amount: 35.00,  date: '2026-03-07' },
+      { id: 17, name: 'Bookstore',            amount: 19.95,  date: '2026-03-06' },
+      { id: 18, name: 'Smoothie',             amount: 8.50,   date: '2026-03-06' },
+      { id: 19, name: 'Online course',        amount: 29.99,  date: '2026-03-05' },
+      { id: 20, name: 'Lunch burrito',        amount: 11.25,  date: '2026-03-05' },
+      { id: 21, name: 'Target run',           amount: 73.42,  date: '2026-03-04' },
+      { id: 22, name: 'Coffee',               amount: 5.50,   date: '2026-03-04' },
+      { id: 23, name: 'Haircut',              amount: 40.00,  date: '2026-03-03' },
+      { id: 24, name: 'Spotify merch',        amount: 24.99,  date: '2026-03-03' },
+      { id: 25, name: 'Farmer\'s market',     amount: 31.00,  date: '2026-03-02' },
+      { id: 26, name: 'Wine',                 amount: 18.00,  date: '2026-03-02' },
+      { id: 27, name: 'Brunch',               amount: 26.50,  date: '2026-03-01' },
+      { id: 28, name: 'Rideshare',            amount: 9.80,   date: '2026-03-01' },
+      { id: 29, name: 'Plant nursery',        amount: 22.00,  date: '2026-02-28' },
+      { id: 30, name: 'Dinner out',           amount: 55.00,  date: '2026-02-27' },
+    ];
+
+    let nextId = 31;
+    const DAY_COUNT = 14;
+    const DAYS = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+
+    function fmt(n) { return '$' + n.toFixed(2); }
+
+    function dateStr(d) {
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+
+    function getDays() {
+      const days = [];
+      const today = new Date();
+      for (let i = 0; i < DAY_COUNT; i++) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        days.push({
+          key: dateStr(d),
+          dayNum: d.getDate(),
+          dayName: DAYS[d.getDay()],
+          month: d.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
+        });
+      }
+      return days;
+    }
+
+    function groupByDate() {
+      const map = {};
+      transactions.forEach(tx => {
+        if (!map[tx.date]) map[tx.date] = [];
+        map[tx.date].push(tx);
+      });
+      return map;
+    }
+
+    function render() {
+      const container = document.getElementById('day-columns');
+      container.innerHTML = '';
+      const days = getDays();
+      const grouped = groupByDate();
+
+      let weekTotal = 0;
+      let totalAll = 0;
+      let daysWithSpend = 0;
+
+      days.forEach((day, dayIdx) => {
+        const txs = grouped[day.key] || [];
+        const dayTotal = txs.reduce((s, t) => s + t.amount, 0);
+        totalAll += dayTotal;
+        if (txs.length) daysWithSpend++;
+        if (dayIdx < 7) weekTotal += dayTotal;
+
+        const col = document.createElement('div');
+        col.className = 'day-col w-[280px] shrink-0 bg-base-100 rounded-lg border border-base-content/10 flex flex-col';
+
+        let txRows = '';
+        txs.forEach(tx => {
+          txRows += `
+            <div class="tx-row flex items-center justify-between px-4 py-2.5 border-b border-base-content/5">
+              <span class="text-sm text-base-content/80 truncate mr-3">${esc(tx.name)}</span>
+              <span class="text-sm font-bold whitespace-nowrap">${fmt(tx.amount)}</span>
+            </div>`;
+        });
+
+        col.innerHTML = `
+          <div class="flex items-center gap-2.5 px-4 py-3 border-b border-base-content/10">
+            <div class="bg-neutral text-neutral-content font-bold rounded flex flex-col items-center justify-center w-9 h-9 leading-none">
+              <span class="text-[0.5rem] uppercase tracking-wide opacity-70">${day.month}</span>
+              <span class="text-sm">${day.dayNum}</span>
+            </div>
+            <div class="text-sm font-extrabold uppercase tracking-wide">${day.dayName}</div>
+          </div>
+          <div class="flex-1 flex flex-col">
+            ${txRows}
+            <div class="add-trigger px-4 py-2 border-b border-base-content/5 cursor-pointer hover:bg-base-200/50 transition-colors text-base-content/30 text-sm flex items-center gap-1.5" data-date="${day.key}">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Add
+            </div>
+          </div>
+          <div class="px-4 py-3 flex items-center justify-end gap-1.5 border-t border-base-content/10">
+            <span class="text-xs text-base-content/40 uppercase tracking-wide font-semibold">Total</span>
+            <span class="text-sm font-bold">${fmt(dayTotal)}</span>
+          </div>`;
+
+        container.appendChild(col);
+      });
+
+      document.getElementById('week-total').textContent = fmt(weekTotal);
+      const avg = daysWithSpend > 0 ? totalAll / Math.max(daysWithSpend, 1) : 0;
+      document.getElementById('daily-avg').textContent = fmt(avg);
+
+      document.querySelectorAll('.add-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const date = btn.dataset.date;
+          showInlineForm(btn, date);
+        });
+      });
+    }
+
+    function esc(str) {
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    function showInlineForm(trigger, date) {
+      if (trigger.querySelector('.inline-form')) return;
+      trigger.innerHTML = `
+        <div class="inline-form flex gap-2 w-full" onclick="event.stopPropagation()">
+          <input type="text" placeholder="Name" class="input input-xs input-bordered flex-1 min-w-0" id="inline-name" />
+          <input type="number" step="0.01" placeholder="$" class="input input-xs input-bordered w-20" id="inline-amount" />
+        </div>`;
+      trigger.classList.remove('cursor-pointer', 'hover:bg-base-200/50');
+
+      const nameInput = trigger.querySelector('#inline-name');
+      const amountInput = trigger.querySelector('#inline-amount');
+      nameInput.focus();
+
+      function save() {
+        const name = nameInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+        if (name && amount > 0) {
+          transactions.push({ id: nextId++, name, amount, date });
+          render();
+        } else {
+          render();
+        }
+      }
+
+      function handleKey(e) {
+        if (e.key === 'Enter') { e.preventDefault(); save(); }
+        if (e.key === 'Escape') { render(); }
+      }
+
+      nameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); amountInput.focus(); }
+        if (e.key === 'Escape') { render(); }
+      });
+
+      amountInput.addEventListener('keydown', handleKey);
+      amountInput.addEventListener('blur', () => { setTimeout(save, 150); });
+    }
+
+    render();
+  </script>
+</body>
+</html>

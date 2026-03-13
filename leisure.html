@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="lofi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altron — Leisure</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
+    .sidebar-icon { width: 20px; height: 20px; flex-shrink: 0; }
+    .card-row { overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+    .card-row::-webkit-scrollbar { display: none; }
+    .leisure-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      flex-shrink: 0;
+    }
+    .leisure-card:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+    .interest-dot { width: 8px; height: 8px; border-radius: 50%; }
+  </style>
+</head>
+<body class="font-sans bg-base-200">
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-base-300 flex flex-col border-r border-base-content/10 shrink-0">
+      <div class="p-5 border-b border-base-content/10">
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Altron
+        </h1>
+      </div>
+      <nav class="flex-1 p-3">
+        <ul class="menu gap-1">
+          <li>
+            <a class="nav-item" href="index.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+              Work Tasks
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="bills.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Bills
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="spending.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+              Spending
+            </a>
+          </li>
+          <li>
+            <a class="nav-item active font-medium" href="leisure.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Leisure
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="reader.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              Reader
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="projects.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              Personal Projects
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="ideas.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              Ideas
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="braindump.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              Brain Dump
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">
+        v0.1 prototype
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <!-- Top Bar -->
+      <header class="bg-base-300/50 backdrop-blur border-b border-base-content/10 px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-2xl font-bold">Leisure</h2>
+          <p class="text-sm text-base-content/60 mt-0.5">Books, shows, movies, games &amp; more</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="btn btn-sm btn-neutral" onclick="openAddModal()">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Add Item
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div id="leisure-content" class="flex-1 overflow-auto py-6"></div>
+    </main>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal-overlay" style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.5)" onclick="closeDetailModal()"></div>
+    <div class="bg-base-100 w-11/12 max-w-2xl overflow-hidden shadow-2xl flex" style="position:relative;z-index:10;min-height:380px">
+      <!-- Cover (left) -->
+      <div class="shrink-0 w-56 relative bg-base-300">
+        <img id="detail-cover" class="w-full h-full object-cover" src="" alt="" />
+        <div id="detail-cover-fallback" class="w-full h-full items-center justify-center text-sm font-bold uppercase tracking-wide text-base-content/30" style="display:none"></div>
+      </div>
+      <!-- Info (right) -->
+      <div class="flex-1 flex flex-col p-6 min-w-0">
+        <button onclick="closeDetailModal()" class="btn btn-sm btn-circle btn-ghost absolute top-3 right-3">✕</button>
+        <span id="detail-type-badge" class="badge badge-sm mb-2 self-start"></span>
+        <h3 id="detail-name" class="text-xl font-bold mb-2 pr-8"></h3>
+        <div class="flex items-center gap-1.5 mb-4">
+          <span class="text-xs font-medium text-base-content/50 mr-1">Interest</span>
+          <span id="detail-interest"></span>
+        </div>
+        <div id="detail-notes-section" class="mb-4 flex-1 min-h-0 overflow-auto">
+          <div class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1">Notes</div>
+          <p id="detail-notes" class="text-sm text-base-content/70 leading-relaxed"></p>
+        </div>
+        <div class="flex gap-2 mt-auto pt-2">
+          <a id="detail-link-btn" href="#" target="_blank" class="btn btn-sm btn-neutral flex-1">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            Open Link
+          </a>
+          <button class="btn btn-sm btn-outline" onclick="editItem()">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            Edit
+          </button>
+          <button class="btn btn-sm btn-outline btn-error" onclick="deleteItem()">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div id="form-modal-overlay" style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.5)" onclick="closeFormModal()"></div>
+    <div class="bg-base-100 w-11/12 max-w-md overflow-hidden shadow-2xl" style="position:relative;z-index:10">
+      <div class="border-b border-base-content/10 px-6 py-4 flex items-center justify-between">
+        <h3 id="form-title" class="font-bold text-lg">Add Item</h3>
+        <button onclick="closeFormModal()" class="btn btn-sm btn-circle btn-ghost">✕</button>
+      </div>
+      <div class="p-6 flex flex-col gap-4">
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Type</label>
+          <select id="form-type" class="select select-bordered w-full select-sm">
+            <option value="book">Book</option>
+            <option value="show">Show</option>
+            <option value="movie">Movie</option>
+            <option value="game">Game</option>
+            <option value="youtube">YouTube</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Name</label>
+          <input id="form-name" type="text" class="input input-bordered w-full input-sm" placeholder="Title..." />
+        </div>
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Cover Photo URL</label>
+          <input id="form-cover" type="url" class="input input-bordered w-full input-sm" placeholder="https://..." />
+        </div>
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Link</label>
+          <input id="form-link" type="url" class="input input-bordered w-full input-sm" placeholder="https://..." />
+        </div>
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Notes</label>
+          <textarea id="form-notes" class="textarea textarea-bordered w-full textarea-sm" rows="3" placeholder="Thoughts, recommendations..."></textarea>
+        </div>
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Interest <span id="interest-display" class="text-base-content">3</span> / 5</label>
+          <input id="form-interest" type="range" min="1" max="5" value="3" class="range range-sm" oninput="document.getElementById('interest-display').textContent=this.value" />
+          <div class="flex justify-between text-[0.6rem] text-base-content/40 px-0.5 mt-0.5">
+            <span>Meh</span><span>Curious</span><span>Interested</span><span>Excited</span><span>Must-have</span>
+          </div>
+        </div>
+        <button id="form-submit-btn" class="btn btn-neutral btn-sm mt-1" onclick="saveItem()">Add Item</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TYPE_META = {
+      book:    { label: 'Books',   color: '#4a5568', ratio: 'poster' },
+      show:    { label: 'Shows',   color: '#2d3748', ratio: 'poster' },
+      movie:   { label: 'Movies',  color: '#1a202c', ratio: 'poster' },
+      game:    { label: 'Games',   color: '#553c9a', ratio: 'poster' },
+      youtube: { label: 'YouTube', color: '#7f1d1d', ratio: '16:9' },
+      other:   { label: 'Other',   color: '#744210', ratio: 'poster' },
+    };
+
+    const CATEGORY_ORDER = ['movie', 'show', 'book', 'game', 'youtube', 'other'];
+
+    let items = [
+      { id: 1,  type: 'movie', name: 'Dune: Part Two',         cover: 'https://image.tmdb.org/t/p/w400/8b8R8l88Qje9dn9OE8PY05Nez7C.jpg', link: 'https://www.imdb.com/title/tt15239678/', notes: 'Sequel to Dune. Heard the visuals are incredible.', interest: 5 },
+      { id: 2,  type: 'movie', name: 'The Brutalist',          cover: 'https://image.tmdb.org/t/p/w400/zp5AEgWMFMmaBHiMfBxgiHOjIkv.jpg', link: 'https://www.imdb.com/title/tt22263560/', notes: 'Adrien Brody. Architecture drama. 3.5 hours.',         interest: 4 },
+      { id: 3,  type: 'movie', name: 'Past Lives',             cover: 'https://image.tmdb.org/t/p/w400/k3waqVXSnvCDWnHGQ0FcnWrGcSn.jpg', link: 'https://www.imdb.com/title/tt13238346/', notes: 'A24 romance. Very well reviewed.',                     interest: 3 },
+      { id: 4,  type: 'show',  name: 'Severance',              cover: 'https://image.tmdb.org/t/p/w400/pEAlFBME5EXEyCZ9kaJnspjMsAp.jpg', link: 'https://tv.apple.com/show/severance', notes: 'Season 2 just dropped. Need to catch up.', interest: 5 },
+      { id: 5,  type: 'show',  name: 'Shogun',                 cover: 'https://image.tmdb.org/t/p/w400/7O4iVfOMQmdCSxhOg1WnzG1AgYT.jpg', link: 'https://www.imdb.com/title/tt2788316/', notes: 'Historical epic. Everyone raving about it.', interest: 4 },
+      { id: 6,  type: 'show',  name: 'The Bear',               cover: 'https://image.tmdb.org/t/p/w400/sHFlxaVRzOlEazIBqvIxmQGFBBH.jpg', link: 'https://www.imdb.com/title/tt14452776/', notes: 'Kitchen drama. Stressful but good.',      interest: 3 },
+      { id: 7,  type: 'show',  name: 'Fallout',                cover: 'https://image.tmdb.org/t/p/w400/AnsSKR4SPG3UmOZnfEkEaIxQBGw.jpg', link: 'https://www.imdb.com/title/tt12637874/', notes: 'Post-apocalyptic. Based on the games.',   interest: 4 },
+      { id: 8,  type: 'book',  name: 'Project Hail Mary',      cover: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1597695864i/54493401.jpg', link: 'https://www.goodreads.com/book/show/54493401', notes: 'Andy Weir sci-fi. Heard it\'s amazing.', interest: 5 },
+      { id: 9,  type: 'book',  name: 'Tomorrow, and Tomorrow, and Tomorrow', cover: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1651838581i/58784475.jpg', link: 'https://www.goodreads.com/book/show/58784475', notes: 'About game developers. Beautifully written.', interest: 4 },
+      { id: 10, type: 'book',  name: 'The Three-Body Problem', cover: 'https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1415428227i/20518872.jpg', link: 'https://www.goodreads.com/book/show/20518872', notes: 'Hard sci-fi. Chinese literature.', interest: 3 },
+      { id: 11, type: 'game',  name: 'Elden Ring',             cover: 'https://image.api.playstation.com/vulcan/ap/rnd/202110/2000/aGhopp3MHppi7kooGE2Dtt8C.jpg', link: 'https://store.steampowered.com/app/1245620', notes: 'FromSoftware open-world RPG. Massive.',  interest: 5 },
+      { id: 12, type: 'game',  name: 'Baldur\'s Gate 3',       cover: 'https://image.api.playstation.com/vulcan/ap/rnd/202302/2321/3098481c9164bb5f33069b37e49fba1a572ceab7f5765204.jpg', link: 'https://store.steampowered.com/app/1086940', notes: 'D&D RPG. Apparently outstanding.', interest: 4 },
+      { id: 13, type: 'game',    name: 'Hades II',               cover: 'https://image.api.playstation.com/vulcan/ap/rnd/202407/0218/0a0bdab41090c1085b1c4b54a77634f40add426bac195bed.jpg', link: 'https://store.steampowered.com/app/1145350', notes: 'Roguelike sequel. Early access.',       interest: 3 },
+      { id: 14, type: 'youtube', name: 'The Art of Code',        cover: 'https://img.youtube.com/vi/6avJHaC3C2U/maxresdefault.jpg', link: 'https://www.youtube.com/watch?v=6avJHaC3C2U', notes: 'Dylan Beattie. Creative coding talk — quines, fractals, rockstar.', interest: 5 },
+      { id: 15, type: 'youtube', name: 'Designing for the Web\'s Next Layer', cover: 'https://img.youtube.com/vi/K2QBdEWfPgM/maxresdefault.jpg', link: 'https://www.youtube.com/watch?v=K2QBdEWfPgM', notes: 'Great talk on spatial computing and web design.', interest: 4 },
+      { id: 16, type: 'youtube', name: 'The Genius Behind F1 Aerodynamics', cover: 'https://img.youtube.com/vi/MljngrXNmwY/maxresdefault.jpg', link: 'https://www.youtube.com/watch?v=MljngrXNmwY', notes: 'Engineering Explained. Deep dive into downforce.', interest: 4 },
+      { id: 17, type: 'youtube', name: 'How One Line of Code Almost Destroyed the Internet', cover: 'https://img.youtube.com/vi/y73hyMP1v-o/maxresdefault.jpg', link: 'https://www.youtube.com/watch?v=y73hyMP1v-o', notes: 'Fireship. Left-pad incident breakdown.',       interest: 3 },
+      { id: 18, type: 'youtube', name: 'Why Cities Are Broke',   cover: 'https://img.youtube.com/vi/7IsMeKl-Sv0/maxresdefault.jpg', link: 'https://www.youtube.com/watch?v=7IsMeKl-Sv0', notes: 'Not Just Bikes. Urban planning and fiscal sustainability.', interest: 5 },
+    ];
+
+    let nextId = 19;
+    let activeItemId = null;
+    let editingId = null;
+
+    function interestDots(n, size) {
+      const sz = size || 'sm';
+      const dim = sz === 'sm' ? 'w-1.5 h-1.5' : 'w-2 h-2';
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span class="${dim} rounded-full inline-block ${i <= n ? 'bg-base-content' : 'bg-base-content/15'}"></span>`;
+      }
+      return html;
+    }
+
+    function render() {
+      const content = document.getElementById('leisure-content');
+      content.innerHTML = '';
+
+      CATEGORY_ORDER.forEach(type => {
+        const meta = TYPE_META[type];
+        const group = items.filter(i => i.type === type);
+        if (group.length === 0) return;
+
+        const sorted = [...group].sort((a, b) => b.interest - a.interest);
+
+        const section = document.createElement('div');
+        section.className = 'mb-8';
+        section.innerHTML = `
+          <div class="flex items-center gap-2 px-6 mb-3">
+            <h3 class="text-sm font-bold uppercase tracking-wide text-base-content/60">${meta.label}</h3>
+            <span class="text-xs text-base-content/30 font-medium">${group.length}</span>
+          </div>
+          <div class="card-row flex gap-4 px-6 pb-2"></div>
+        `;
+
+        const row = section.querySelector('.card-row');
+
+        sorted.forEach(item => {
+          const isWide = meta.ratio === '16:9';
+          const card = document.createElement('div');
+          card.className = 'leisure-card cursor-pointer overflow-hidden bg-base-100 shadow-md';
+          card.style.width = isWide ? '280px' : '180px';
+          card.onclick = () => openDetailModal(item);
+
+          const imgClass = isWide ? 'w-full object-cover' : 'w-full h-64 object-cover';
+          const imgStyle = isWide ? 'aspect-ratio:16/9' : '';
+          const fbClass = isWide ? 'w-full bg-base-300 items-center justify-center text-xs font-bold uppercase tracking-wide text-base-content/30' : 'w-full h-64 bg-base-300 items-center justify-center text-xs font-bold uppercase tracking-wide text-base-content/30';
+          const fbStyle = isWide ? 'display:none;aspect-ratio:16/9' : 'display:none';
+
+          card.innerHTML = `
+            <img src="${item.cover}" alt="${item.name}" class="${imgClass}" style="${imgStyle}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+            <div class="${fbClass}" style="${fbStyle}">${meta.label}</div>
+          `;
+
+          row.appendChild(card);
+        });
+
+        content.appendChild(section);
+      });
+    }
+
+    function openDetailModal(item) {
+      activeItemId = item.id;
+      const overlay = document.getElementById('detail-modal-overlay');
+      const coverEl = document.getElementById('detail-cover');
+      const fallbackEl = document.getElementById('detail-cover-fallback');
+      const meta = TYPE_META[item.type];
+
+      coverEl.src = item.cover;
+      coverEl.alt = item.name;
+      coverEl.style.display = '';
+      fallbackEl.style.display = 'none';
+      fallbackEl.textContent = meta.label;
+      coverEl.onerror = function() {
+        this.style.display = 'none';
+        fallbackEl.style.display = 'flex';
+      };
+      document.getElementById('detail-type-badge').textContent = meta.label.slice(0, -1);
+      document.getElementById('detail-name').textContent = item.name;
+      document.getElementById('detail-interest').innerHTML = interestDots(item.interest, 'md');
+      document.getElementById('detail-notes').textContent = item.notes || '';
+
+      const notesSection = document.getElementById('detail-notes-section');
+      notesSection.style.display = item.notes ? '' : 'none';
+
+      const linkBtn = document.getElementById('detail-link-btn');
+      if (item.link) {
+        linkBtn.href = item.link;
+        linkBtn.classList.remove('btn-disabled');
+      } else {
+        linkBtn.href = '#';
+        linkBtn.classList.add('btn-disabled');
+      }
+
+      overlay.style.display = 'flex';
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal-overlay').style.display = 'none';
+      activeItemId = null;
+    }
+
+    function openAddModal() {
+      editingId = null;
+      document.getElementById('form-title').textContent = 'Add Item';
+      document.getElementById('form-submit-btn').textContent = 'Add Item';
+      document.getElementById('form-type').value = 'movie';
+      document.getElementById('form-name').value = '';
+      document.getElementById('form-cover').value = '';
+      document.getElementById('form-link').value = '';
+      document.getElementById('form-notes').value = '';
+      document.getElementById('form-interest').value = 3;
+      document.getElementById('interest-display').textContent = '3';
+      document.getElementById('form-modal-overlay').style.display = 'flex';
+    }
+
+    function editItem() {
+      const item = items.find(i => i.id === activeItemId);
+      if (!item) return;
+      closeDetailModal();
+      editingId = item.id;
+      document.getElementById('form-title').textContent = 'Edit Item';
+      document.getElementById('form-submit-btn').textContent = 'Save Changes';
+      document.getElementById('form-type').value = item.type;
+      document.getElementById('form-name').value = item.name;
+      document.getElementById('form-cover').value = item.cover;
+      document.getElementById('form-link').value = item.link;
+      document.getElementById('form-notes').value = item.notes;
+      document.getElementById('form-interest').value = item.interest;
+      document.getElementById('interest-display').textContent = item.interest;
+      document.getElementById('form-modal-overlay').style.display = 'flex';
+    }
+
+    function closeFormModal() {
+      document.getElementById('form-modal-overlay').style.display = 'none';
+      editingId = null;
+    }
+
+    function saveItem() {
+      const name = document.getElementById('form-name').value.trim();
+      if (!name) return;
+
+      const data = {
+        type: document.getElementById('form-type').value,
+        name,
+        cover: document.getElementById('form-cover').value.trim(),
+        link: document.getElementById('form-link').value.trim(),
+        notes: document.getElementById('form-notes').value.trim(),
+        interest: parseInt(document.getElementById('form-interest').value),
+      };
+
+      if (editingId) {
+        const item = items.find(i => i.id === editingId);
+        if (item) Object.assign(item, data);
+      } else {
+        items.push({ id: nextId++, ...data });
+      }
+
+      closeFormModal();
+      render();
+    }
+
+    function deleteItem() {
+      if (!activeItemId) return;
+      items = items.filter(i => i.id !== activeItemId);
+      closeDetailModal();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>

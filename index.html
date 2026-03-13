@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="lofi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altron</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    .task-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .task-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    .task-card.dragging { opacity: 0.4; transform: scale(0.95); }
+    .ribbon { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%); }
+    .calendar-icon {
+      border: 2px solid currentColor;
+      border-radius: 6px;
+      overflow: hidden;
+      min-width: 48px;
+      text-align: center;
+      line-height: 1;
+    }
+    .calendar-icon .cal-month {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 0;
+    }
+    .calendar-icon .cal-day {
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 2px 6px 4px;
+    }
+    html, body { height: 100%; overflow: hidden; }
+    .nav-item {
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .sidebar-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .drop-col { min-height: 60px; transition: background-color 0.15s ease, border-color 0.15s ease; border: 2px dashed transparent; border-radius: 12px; }
+    .drop-col.drag-over { background-color: oklch(var(--b3)); border-color: oklch(var(--bc) / 0.2); }
+    .drop-indicator {
+      background: oklch(var(--bc) / 0.35);
+      border-radius: 2px;
+      pointer-events: none;
+      transition: opacity 0.1s ease;
+    }
+    .drop-col.col-layout .drop-indicator { height: 3px; margin: -1.5px 0; }
+    .drop-col.row-layout .drop-indicator { width: 3px; min-height: 40px; align-self: stretch; margin: 0 -1.5px; }
+    .drop-col.row-layout { min-height: auto; min-width: 60px; }
+    .view-toggle .toggle-btn { transition: all 0.15s ease; }
+    .view-toggle .toggle-btn.active { background: oklch(var(--bc)); color: oklch(var(--b1)); }
+  </style>
+</head>
+<body class="font-sans bg-base-200">
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-base-300 flex flex-col border-r border-base-content/10 shrink-0">
+      <div class="p-5 border-b border-base-content/10">
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Altron
+        </h1>
+      </div>
+      <nav class="flex-1 p-3">
+        <ul class="menu gap-1">
+          <li>
+            <a class="nav-item active font-medium" href="index.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+              Work Tasks
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="bills.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Bills
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="spending.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+              Spending
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="leisure.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Leisure
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="reader.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              Reader
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="projects.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              Personal Projects
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="ideas.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              Ideas
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="braindump.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              Brain Dump
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">
+        v0.1 prototype
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <!-- Top Bar -->
+      <header class="bg-base-300/50 backdrop-blur border-b border-base-content/10 px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h2 id="page-title" class="text-2xl font-bold">Work Tasks</h2>
+          <p id="page-subtitle" class="text-sm text-base-content/60 mt-0.5">Manage your work tasks across clients</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="view-toggle flex bg-base-300 rounded-lg p-0.5 gap-0.5">
+            <button class="toggle-btn active text-xs font-semibold px-3 py-1.5 rounded-md" onclick="setGroupMode('status')">By Status</button>
+            <button class="toggle-btn text-xs font-semibold px-3 py-1.5 rounded-md" onclick="setGroupMode('client')">By Client</button>
+          </div>
+          <div class="form-control">
+            <input type="text" placeholder="Search tasks..." class="input input-sm input-bordered w-56" />
+          </div>
+          <button class="btn btn-neutral btn-sm gap-1" onclick="openNewTaskModal()">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            New Task
+          </button>
+        </div>
+      </header>
+
+      <!-- Board Content -->
+      <div class="flex-1 overflow-auto p-6">
+        <div id="board-columns" class="flex gap-5 min-w-max"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Expanded Task Modal -->
+  <div id="task-modal-overlay" style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.4)" onclick="closeTaskModal()"></div>
+    <div class="bg-base-100 rounded-2xl w-11/12 max-w-2xl overflow-hidden shadow-2xl" style="position:relative;z-index:10;padding:0">
+      <!-- Modal Ribbon -->
+      <div id="modal-ribbon" class="flex items-stretch text-xs font-semibold tracking-wide uppercase border-b border-base-content/20">
+        <div id="modal-ribbon-bucket" class="flex-1 px-4 py-2 bg-primary text-primary-content flex items-center">
+          <span id="modal-bucket">Client Name</span>
+        </div>
+        <div class="px-4 py-2 flex items-center" id="modal-status-ribbon">
+          <span id="modal-status">Status</span>
+        </div>
+      </div>
+
+      <div class="p-6">
+        <!-- Header -->
+        <div class="flex items-start justify-between gap-4 mb-6">
+          <div class="flex-1">
+            <h3 id="modal-task-name" class="text-xl font-bold">Task Name</h3>
+          </div>
+          <div id="modal-calendar" class="calendar-icon text-base-content border-base-content/30">
+            <div class="cal-month">MAR</div>
+            <div class="cal-day">31</div>
+          </div>
+        </div>
+
+        <!-- Status + Bucket Pills -->
+        <div class="flex gap-2 mb-6">
+          <div class="badge badge-outline gap-1">
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
+            <span id="modal-bucket-pill">Bucket</span>
+          </div>
+          <div id="modal-status-pill" class="badge gap-1">
+            Status
+          </div>
+        </div>
+
+        <!-- Email Link -->
+        <div class="mb-4">
+          <div class="text-sm font-medium mb-1.5 text-base-content/70">Email / Thread Link</div>
+          <div class="flex gap-2">
+            <input id="modal-email" type="url" placeholder="https://mail.google.com/..." class="input input-bordered flex-1 input-sm" />
+            <a id="modal-email-btn" href="#" target="_blank" class="btn btn-sm btn-outline">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              Open
+            </a>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="mb-2">
+          <div class="text-sm font-medium mb-1.5 text-base-content/70">Notes</div>
+          <textarea id="modal-notes" class="textarea textarea-bordered w-full h-28 text-sm" placeholder="Add notes about this task..."></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end px-6 pb-5 pt-0">
+        <button class="btn btn-sm" onclick="closeTaskModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STATUS_COLORS = {
+      'To Do':    { bg: 'bg-base-300', text: 'text-base-content', badge: 'badge-outline' },
+      'Waiting':  { bg: 'bg-base-300', text: 'text-base-content', badge: 'badge-outline' },
+      'Paused':   { bg: 'bg-base-300', text: 'text-base-content/50', badge: 'badge-outline' },
+      'Done':     { bg: 'bg-base-300', text: 'text-base-content/50', badge: 'badge-outline' },
+    };
+
+    const BUCKET_COLORS = {
+      'Acme Corp':       'bg-base-100 text-base-content',
+      'Globex Inc':      'bg-base-100 text-base-content',
+      'Wayne Ent':       'bg-base-100 text-base-content',
+      'Stark Industries':'bg-base-100 text-base-content',
+      'Initech':         'bg-base-100 text-base-content',
+      'Umbrella Co':     'bg-base-100 text-base-content',
+    };
+
+    const STATUSES = ['To Do', 'Waiting', 'Paused', 'Done'];
+
+    const tasks = [
+      { id: 1,  name: 'Finalize Q2 budget proposal',             bucket: 'Acme Corp',        status: 'To Do',   dueMonth: 'MAR', dueDay: '31', email: '', notes: 'Need sign-off from finance team before submitting.' },
+      { id: 2,  name: 'Design system audit',                     bucket: 'Globex Inc',       status: 'To Do',   dueMonth: 'APR', dueDay: '03', email: '', notes: '' },
+      { id: 3,  name: 'Client onboarding deck',                  bucket: 'Wayne Ent',        status: 'To Do',   dueMonth: 'APR', dueDay: '07', email: '', notes: 'Template is in the shared drive.' },
+      { id: 4,  name: 'API integration spec review',             bucket: 'Stark Industries', status: 'To Do',   dueMonth: 'APR', dueDay: '10', email: '', notes: '' },
+      { id: 5,  name: 'Waiting on legal review for NDA',         bucket: 'Acme Corp',        status: 'Waiting', dueMonth: 'MAR', dueDay: '28', email: 'https://mail.google.com/thread/abc123', notes: 'Sent to legal on 3/20. Follow up if no response by 3/27.' },
+      { id: 6,  name: 'Vendor pricing comparison',               bucket: 'Initech',          status: 'Waiting', dueMonth: 'APR', dueDay: '05', email: '', notes: 'Waiting for updated quotes from 2 vendors.' },
+      { id: 7,  name: 'Stakeholder feedback on wireframes',      bucket: 'Globex Inc',       status: 'Waiting', dueMonth: 'APR', dueDay: '02', email: '', notes: '' },
+      { id: 8,  name: 'Office relocation logistics',             bucket: 'Umbrella Co',      status: 'Paused',  dueMonth: 'MAY', dueDay: '15', email: '', notes: 'On hold until lease negotiations complete.' },
+      { id: 9,  name: 'Rebrand microsite draft',                 bucket: 'Wayne Ent',        status: 'Paused',  dueMonth: 'APR', dueDay: '20', email: '', notes: 'Paused pending new brand guidelines.' },
+      { id: 10, name: 'Ship analytics dashboard v1',             bucket: 'Stark Industries', status: 'Done',    dueMonth: 'MAR', dueDay: '15', email: '', notes: 'Launched on time. Monitoring for bugs.' },
+      { id: 11, name: 'Quarterly town hall slides',              bucket: 'Acme Corp',        status: 'Done',    dueMonth: 'MAR', dueDay: '12', email: '', notes: '' },
+      { id: 12, name: 'Expense report submission',               bucket: 'Initech',          status: 'Done',    dueMonth: 'MAR', dueDay: '18', email: '', notes: 'Approved and reimbursed.' },
+    ];
+
+    let groupMode = 'status';
+    let draggedTaskId = null;
+    let dragIndicator = null;
+
+    function getBuckets() {
+      const seen = new Set();
+      tasks.forEach(t => seen.add(t.bucket));
+      return [...seen].sort();
+    }
+
+    function getGroupKeys() {
+      return groupMode === 'status' ? STATUSES : getBuckets();
+    }
+
+    function getTaskGroup(task) {
+      return groupMode === 'status' ? task.status : task.bucket;
+    }
+
+    function setGroupMode(mode) {
+      groupMode = mode;
+      document.querySelectorAll('.view-toggle .toggle-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', (i === 0 && mode === 'status') || (i === 1 && mode === 'client'));
+      });
+      renderBoard();
+    }
+
+    // --- Drag and Drop ---
+
+    function onDragStart(e, taskId) {
+      draggedTaskId = taskId;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', taskId);
+      requestAnimationFrame(() => {
+        e.target.closest('.task-card').classList.add('dragging');
+      });
+    }
+
+    function onDragEnd(e) {
+      e.target.closest('.task-card')?.classList.remove('dragging');
+      draggedTaskId = null;
+      removeIndicator();
+      document.querySelectorAll('.drop-col.drag-over').forEach(el => el.classList.remove('drag-over'));
+    }
+
+    function onColDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const col = e.currentTarget;
+      col.classList.add('drag-over');
+
+      removeIndicator();
+
+      const isRow = col.classList.contains('row-layout');
+      const cards = [...col.querySelectorAll('.task-card:not(.dragging)')];
+      let insertBefore = null;
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        if (isRow) {
+          if (e.clientX < rect.left + rect.width / 2) { insertBefore = card; break; }
+        } else {
+          if (e.clientY < rect.top + rect.height / 2) { insertBefore = card; break; }
+        }
+      }
+
+      dragIndicator = document.createElement('div');
+      dragIndicator.className = 'drop-indicator';
+      if (insertBefore) {
+        col.insertBefore(dragIndicator, insertBefore);
+      } else {
+        col.appendChild(dragIndicator);
+      }
+    }
+
+    function onColDragLeave(e) {
+      const col = e.currentTarget;
+      if (!col.contains(e.relatedTarget)) {
+        col.classList.remove('drag-over');
+        removeIndicator();
+      }
+    }
+
+    function onColDrop(e, groupKey) {
+      e.preventDefault();
+      const col = e.currentTarget;
+      col.classList.remove('drag-over');
+      removeIndicator();
+
+      const taskId = parseInt(e.dataTransfer.getData('text/plain'));
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      if (groupMode === 'status') {
+        task.status = groupKey;
+      } else {
+        task.bucket = groupKey;
+      }
+
+      const isRow = col.classList.contains('row-layout');
+      const cards = [...col.querySelectorAll('.task-card:not(.dragging)')];
+      let insertBeforeId = null;
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        if (isRow) {
+          if (e.clientX < rect.left + rect.width / 2) { insertBeforeId = parseInt(card.dataset.taskId); break; }
+        } else {
+          if (e.clientY < rect.top + rect.height / 2) { insertBeforeId = parseInt(card.dataset.taskId); break; }
+        }
+      }
+
+      reorderTaskInGroup(task, groupKey, insertBeforeId);
+      renderBoard();
+    }
+
+    function reorderTaskInGroup(movedTask, groupKey, insertBeforeId) {
+      const idx = tasks.indexOf(movedTask);
+      tasks.splice(idx, 1);
+
+      if (insertBeforeId != null) {
+        const beforeIdx = tasks.findIndex(t => t.id === insertBeforeId);
+        if (beforeIdx >= 0) {
+          tasks.splice(beforeIdx, 0, movedTask);
+          return;
+        }
+      }
+
+      const lastInGroup = tasks.reduce((acc, t, i) => getTaskGroup(t) === groupKey ? i : acc, -1);
+      tasks.splice(lastInGroup + 1, 0, movedTask);
+    }
+
+    function removeIndicator() {
+      if (dragIndicator && dragIndicator.parentNode) {
+        dragIndicator.parentNode.removeChild(dragIndicator);
+      }
+      dragIndicator = null;
+    }
+
+    // --- Rendering ---
+
+    function renderBoard() {
+      const board = document.getElementById('board-columns');
+      board.innerHTML = '';
+
+      const isClientMode = groupMode === 'client';
+      board.className = isClientMode
+        ? 'flex flex-col gap-6'
+        : 'flex gap-5 min-w-max';
+
+      const keys = getGroupKeys();
+
+      keys.forEach(key => {
+        const groupTasks = tasks.filter(t => getTaskGroup(t) === key);
+
+        const wrapper = document.createElement('div');
+        wrapper.className = isClientMode ? '' : 'w-72 shrink-0';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center gap-2 mb-3 px-1';
+        header.innerHTML = `
+          <span class="badge badge-sm badge-outline">${key}</span>
+          <span class="text-xs text-base-content/50">${groupTasks.length} task${groupTasks.length !== 1 ? 's' : ''}</span>
+        `;
+        wrapper.appendChild(header);
+
+        const col = document.createElement('div');
+        if (isClientMode) {
+          col.className = 'drop-col row-layout flex flex-row flex-wrap gap-3 p-1 items-start';
+        } else {
+          col.className = 'drop-col col-layout flex flex-col gap-3 p-1';
+        }
+        col.addEventListener('dragover', onColDragOver);
+        col.addEventListener('dragleave', onColDragLeave);
+        col.addEventListener('drop', (e) => onColDrop(e, key));
+
+        groupTasks.forEach(task => {
+          const card = createCard(task);
+          if (isClientMode) card.style.width = '280px';
+          col.appendChild(card);
+        });
+
+        wrapper.appendChild(col);
+        board.appendChild(wrapper);
+      });
+    }
+
+    function createCard(task) {
+      const statusColor = STATUS_COLORS[task.status] || { bg: 'bg-base-300', text: 'text-base-content', badge: 'badge-outline' };
+      const bucketColor = BUCKET_COLORS[task.bucket] || 'bg-base-100 text-base-content';
+      const isDone = task.status === 'Done';
+
+      const card = document.createElement('div');
+      card.className = 'task-card cursor-pointer';
+      card.draggable = true;
+      card.dataset.taskId = task.id;
+      card.addEventListener('dragstart', (e) => onDragStart(e, task.id));
+      card.addEventListener('dragend', onDragEnd);
+      card.addEventListener('click', (e) => {
+        if (!e.defaultPrevented) openTaskModal(task);
+      });
+
+      card.innerHTML = `
+        <div class="bg-base-100 rounded-xl overflow-hidden border border-base-content/10 ${isDone ? 'opacity-60' : ''}">
+          <div class="flex items-stretch text-[0.65rem] font-semibold tracking-wider uppercase leading-none border-b border-base-content/20">
+            <div class="flex-1 px-3 py-1.5 ${bucketColor} flex items-center">${task.bucket}</div>
+            <div class="px-3 py-1.5 ${statusColor.bg} ${statusColor.text} flex items-center">${task.status}</div>
+          </div>
+          <div class="p-3.5 flex items-center gap-3">
+            <div class="flex-1 min-w-0">
+              <p class="font-semibold text-sm leading-snug ${isDone ? 'line-through text-base-content/50' : ''}">${task.name}</p>
+            </div>
+            <div class="calendar-icon text-base-content/60 border-base-content/20 shrink-0">
+              <div class="cal-month">${task.dueMonth}</div>
+              <div class="cal-day">${task.dueDay}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      return card;
+    }
+
+    // --- Modal ---
+
+    function openTaskModal(task) {
+      const overlay = document.getElementById('task-modal-overlay');
+      const statusColor = STATUS_COLORS[task.status] || { bg: 'bg-base-300', text: 'text-base-content', badge: 'badge-outline' };
+
+      document.getElementById('modal-task-name').textContent = task.name;
+      document.getElementById('modal-bucket').textContent = task.bucket;
+      document.getElementById('modal-status').textContent = task.status;
+      document.getElementById('modal-bucket-pill').textContent = task.bucket;
+
+      document.getElementById('modal-ribbon-bucket').className = 'flex-1 px-4 py-2 bg-base-100 text-base-content flex items-center';
+      document.getElementById('modal-status-ribbon').className = 'px-4 py-2 flex items-center bg-base-300 text-base-content';
+
+      const statusPill = document.getElementById('modal-status-pill');
+      statusPill.className = `badge gap-1 ${statusColor.badge}`;
+      statusPill.textContent = task.status;
+
+      document.getElementById('modal-calendar').querySelector('.cal-month').textContent = task.dueMonth;
+      document.getElementById('modal-calendar').querySelector('.cal-day').textContent = task.dueDay;
+
+      document.getElementById('modal-email').value = task.email || '';
+      const emailBtn = document.getElementById('modal-email-btn');
+      if (task.email) {
+        emailBtn.href = task.email;
+        emailBtn.classList.remove('btn-disabled');
+      } else {
+        emailBtn.href = '#';
+        emailBtn.classList.add('btn-disabled');
+      }
+
+      document.getElementById('modal-notes').value = task.notes || '';
+      overlay.style.display = 'flex';
+    }
+
+    function closeTaskModal() {
+      document.getElementById('task-modal-overlay').style.display = 'none';
+    }
+
+    function openNewTaskModal() {
+      openTaskModal({
+        id: 0,
+        name: 'New Task',
+        bucket: 'Acme Corp',
+        status: 'To Do',
+        dueMonth: 'APR',
+        dueDay: '01',
+        email: '',
+        notes: '',
+      });
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>

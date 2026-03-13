@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="lofi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altron — Bills</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
+    .sidebar-icon { width: 20px; height: 20px; flex-shrink: 0; }
+    .tower-block { transition: opacity 0.3s ease; }
+    .tower-block:hover { opacity: 0.85 !important; }
+  </style>
+</head>
+<body class="font-sans bg-base-200">
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-base-300 flex flex-col border-r border-base-content/10 shrink-0">
+      <div class="p-5 border-b border-base-content/10">
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Altron
+        </h1>
+      </div>
+      <nav class="flex-1 p-3">
+        <ul class="menu gap-1">
+          <li>
+            <a class="nav-item" href="index.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+              Work Tasks
+            </a>
+          </li>
+          <li>
+            <a class="nav-item active font-medium" href="bills.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Bills
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="spending.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+              Spending
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="leisure.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Leisure
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="reader.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              Reader
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="projects.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              Personal Projects
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="ideas.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+              Ideas
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" href="braindump.html">
+              <svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              Brain Dump
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">
+        v0.1 prototype
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <!-- Top Bar -->
+      <header class="bg-base-300/50 backdrop-blur border-b border-base-content/10 px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-2xl font-bold">Bills</h2>
+          <p class="text-sm text-base-content/60 mt-0.5">Track bills and upcoming payments</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div class="text-xs text-base-content/50 uppercase tracking-wide">Monthly Total</div>
+            <div id="total-amount" class="text-lg font-bold"></div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-base-content/50 uppercase tracking-wide">Remaining</div>
+            <div id="remaining-amount" class="text-lg font-bold"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="flex-1 overflow-auto p-6">
+        <div class="flex gap-6 items-start">
+          <!-- Tower Visualization -->
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-3">Bill Stack</div>
+            <div class="border-3 border-base-content rounded-lg overflow-hidden">
+              <div id="bill-tower" class="flex flex-col-reverse"></div>
+            </div>
+          </div>
+
+          <!-- Bill List -->
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-3">Details</div>
+            <div id="bill-list" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Subscriptions Section -->
+        <div class="mt-10 border-t border-base-content/10 pt-8">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="text-lg font-bold">Subscriptions</h3>
+              <p class="text-sm text-base-content/50 mt-0.5">Recurring monthly subscriptions</p>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-base-content/50 uppercase tracking-wide font-semibold">Sort by</span>
+                <select id="sub-sort" class="select select-bordered select-xs" onchange="renderSubscriptions()">
+                  <option value="amount-desc">Amount (high → low)</option>
+                  <option value="amount-asc">Amount (low → high)</option>
+                  <option value="date-asc">Date (1st → 31st)</option>
+                  <option value="date-desc">Date (31st → 1st)</option>
+                </select>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-base-content/50 uppercase tracking-wide font-semibold">Total</div>
+                <div id="sub-total" class="text-xl font-bold"></div>
+              </div>
+            </div>
+          </div>
+          <div id="sub-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bill Detail Modal -->
+  <div id="bill-modal-overlay" style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.4)" onclick="closeBillModal()"></div>
+    <div class="bg-base-100 rounded-2xl w-11/12 max-w-lg overflow-hidden shadow-2xl" style="position:relative;z-index:10;padding:0">
+      <div class="border-b border-base-content/20 px-6 py-3 flex items-center justify-between">
+        <h3 id="modal-payee" class="font-bold text-lg"></h3>
+        <div id="modal-status-badge"></div>
+      </div>
+      <div class="p-6">
+        <div class="flex items-baseline justify-between mb-2">
+          <div class="text-3xl font-bold" id="modal-amount"></div>
+          <div class="text-sm text-base-content/60" id="modal-due"></div>
+        </div>
+        <div id="modal-paid-on" class="text-xs text-base-content/50 mb-5"></div>
+        <div class="mb-4">
+          <div class="text-sm font-medium mb-1.5 text-base-content/70">Payment Link</div>
+          <div class="flex gap-2">
+            <input id="modal-link" type="url" placeholder="https://..." class="input input-bordered flex-1 input-sm" readonly />
+            <a id="modal-link-btn" href="#" target="_blank" class="btn btn-sm btn-outline">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              Open
+            </a>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="modal-toggle-btn" class="btn btn-sm btn-neutral flex-1" onclick="toggleBillPaid()">Mark as Paid</button>
+        </div>
+      </div>
+      <div class="flex justify-end px-6 pb-5 pt-0">
+        <button class="btn btn-sm" onclick="closeBillModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bills = [
+      { id: 1, payee: 'Mortgage',    amount: 2150, dueDay: 1,  link: 'https://example.com/mortgage',    paid: true,  paidOn: '2026-03-01' },
+      { id: 2, payee: 'AT&T',        amount: 85,   dueDay: 5,  link: 'https://example.com/att',          paid: false, paidOn: null },
+      { id: 3, payee: 'Electric',    amount: 140,  dueDay: 12, link: 'https://example.com/electric',     paid: false, paidOn: null },
+      { id: 4, payee: 'Utilities',   amount: 95,   dueDay: 15, link: 'https://example.com/utilities',    paid: true,  paidOn: '2026-03-14' },
+      { id: 5, payee: 'T-Mobile',    amount: 170,  dueDay: 18, link: 'https://example.com/tmobile',      paid: false, paidOn: null },
+      { id: 6, payee: 'Progressive', amount: 210,  dueDay: 22, link: 'https://example.com/progressive',  paid: false, paidOn: null },
+    ];
+
+    let activeBillId = null;
+
+    const TOWER_SHADES = [
+      '#1a1a1a',
+      '#333333',
+      '#4d4d4d',
+      '#666666',
+      '#808080',
+      '#999999',
+    ];
+
+    function fmt(n) {
+      return '$' + n.toLocaleString();
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function render() {
+      const tower = document.getElementById('bill-tower');
+      const list = document.getElementById('bill-list');
+      tower.innerHTML = '';
+      list.innerHTML = '';
+
+      const total = bills.reduce((s, b) => s + b.amount, 0);
+      const remaining = bills.filter(b => !b.paid).reduce((s, b) => s + b.amount, 0);
+      document.getElementById('total-amount').textContent = fmt(total);
+      document.getElementById('remaining-amount').textContent = fmt(remaining);
+
+      const maxAmount = Math.max(...bills.map(b => b.amount));
+      const MAX_BLOCK_HEIGHT = 180;
+      const MIN_BLOCK_HEIGHT = 52;
+
+      const sorted = [...bills].sort((a, b) => {
+        if (a.paid !== b.paid) return a.paid ? 1 : -1;
+        return b.amount - a.amount;
+      });
+
+      sorted.forEach((bill, i) => {
+        const ratio = bill.amount / maxAmount;
+        const blockHeight = Math.round(MIN_BLOCK_HEIGHT + (MAX_BLOCK_HEIGHT - MIN_BLOCK_HEIGHT) * ratio);
+        const shade = TOWER_SHADES[i % TOWER_SHADES.length];
+        const isLarge = blockHeight >= 80;
+
+        const block = document.createElement('div');
+        block.className = 'tower-block cursor-pointer flex items-center justify-between px-5';
+        block.style.cssText = `height:${blockHeight}px;`;
+        block.onclick = () => openBillModal(bill);
+
+        if (bill.paid) {
+          block.style.background = 'transparent';
+          block.style.border = '2px dashed rgba(0,0,0,0.15)';
+          block.style.opacity = '0.35';
+          const paidLabel = bill.paidOn ? 'Paid ' + fmtDate(bill.paidOn) : 'Paid';
+          block.innerHTML = `
+            <div>
+              <div class="text-sm font-semibold uppercase tracking-wide text-base-content/40">${bill.payee}</div>
+              ${isLarge ? `<div class="text-[0.65rem] text-base-content/30 mt-0.5">Due the ${ordinal(bill.dueDay)} &middot; ${paidLabel}</div>` : ''}
+            </div>
+            <div class="text-sm font-bold text-base-content/30">${fmt(bill.amount)}</div>
+          `;
+        } else {
+          block.style.background = shade;
+          block.style.color = '#fff';
+          block.innerHTML = `
+            <div>
+              <div class="text-sm font-semibold uppercase tracking-wide">${bill.payee}</div>
+              ${isLarge ? `<div class="text-[0.65rem] opacity-60 mt-0.5">Due the ${ordinal(bill.dueDay)}</div>` : ''}
+            </div>
+            <div class="text-lg font-bold">${fmt(bill.amount)}</div>
+          `;
+        }
+
+        tower.appendChild(block);
+      });
+
+      const allSorted = [...bills].sort((a, b) => a.dueDay - b.dueDay);
+
+      allSorted.forEach(bill => {
+        const row = document.createElement('div');
+        row.className = `flex items-center gap-4 px-4 py-3 rounded-lg border cursor-pointer transition-colors ${bill.paid ? 'border-base-content/10 bg-base-100 opacity-50' : 'border-base-content/15 bg-base-100'}`;
+        row.onclick = () => openBillModal(bill);
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3 flex-1 min-w-0">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${bill.paid ? 'bg-base-200 text-base-content/40' : 'bg-neutral text-neutral-content'}">${bill.payee.charAt(0)}</div>
+            <div class="min-w-0">
+              <div class="font-semibold text-sm ${bill.paid ? 'line-through text-base-content/40' : ''}">${bill.payee}</div>
+              <div class="text-xs text-base-content/50">Due the ${ordinal(bill.dueDay)}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-bold text-sm ${bill.paid ? 'text-base-content/40' : ''}">${fmt(bill.amount)}</div>
+            <div class="text-xs ${bill.paid ? 'text-base-content/30' : 'text-base-content/60'}">${bill.paid ? (bill.paidOn ? 'Paid ' + fmtDate(bill.paidOn) : 'Paid') : 'Unpaid'}</div>
+          </div>
+          <div class="shrink-0">
+            ${bill.paid
+              ? '<svg class="w-5 h-5 text-base-content/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+              : '<svg class="w-5 h-5 text-base-content/40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+            }
+          </div>
+        `;
+
+        list.appendChild(row);
+      });
+    }
+
+    function ordinal(n) {
+      const s = ['th','st','nd','rd'];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
+    function openBillModal(bill) {
+      activeBillId = bill.id;
+      const overlay = document.getElementById('bill-modal-overlay');
+
+      document.getElementById('modal-payee').textContent = bill.payee;
+      document.getElementById('modal-amount').textContent = fmt(bill.amount);
+      document.getElementById('modal-due').textContent = 'Due the ' + ordinal(bill.dueDay);
+      document.getElementById('modal-link').value = bill.link || '';
+
+      const linkBtn = document.getElementById('modal-link-btn');
+      if (bill.link) {
+        linkBtn.href = bill.link;
+        linkBtn.classList.remove('btn-disabled');
+      } else {
+        linkBtn.href = '#';
+        linkBtn.classList.add('btn-disabled');
+      }
+
+      const paidOnEl = document.getElementById('modal-paid-on');
+      paidOnEl.textContent = bill.paid && bill.paidOn ? 'Paid on ' + fmtDate(bill.paidOn) : '';
+
+      const badge = document.getElementById('modal-status-badge');
+      badge.innerHTML = bill.paid
+        ? '<span class="badge badge-outline text-xs">Paid</span>'
+        : '<span class="badge badge-neutral text-xs">Unpaid</span>';
+
+      const toggleBtn = document.getElementById('modal-toggle-btn');
+      toggleBtn.textContent = bill.paid ? 'Mark as Unpaid' : 'Mark as Paid';
+
+      overlay.style.display = 'flex';
+    }
+
+    function closeBillModal() {
+      document.getElementById('bill-modal-overlay').style.display = 'none';
+      activeBillId = null;
+    }
+
+    function toggleBillPaid() {
+      const bill = bills.find(b => b.id === activeBillId);
+      if (bill) {
+        bill.paid = !bill.paid;
+        bill.paidOn = bill.paid ? new Date().toISOString().slice(0, 10) : null;
+        render();
+        openBillModal(bill);
+      }
+    }
+
+    const subscriptions = [
+      { id: 1, name: 'Netflix',        amount: 15.49, dayOfMonth: 3 },
+      { id: 2, name: 'Spotify',        amount: 10.99, dayOfMonth: 7 },
+      { id: 3, name: 'iCloud+',        amount: 2.99,  dayOfMonth: 1 },
+      { id: 4, name: 'ChatGPT Plus',   amount: 20.00, dayOfMonth: 14 },
+      { id: 5, name: 'YouTube Premium', amount: 13.99, dayOfMonth: 22 },
+      { id: 6, name: 'GitHub Copilot', amount: 10.00, dayOfMonth: 10 },
+      { id: 7, name: 'Adobe CC',       amount: 54.99, dayOfMonth: 18 },
+      { id: 8, name: 'Notion',         amount: 8.00,  dayOfMonth: 5 },
+      { id: 9, name: '1Password',      amount: 4.99,  dayOfMonth: 28 },
+      { id: 10, name: 'Disney+',       amount: 7.99,  dayOfMonth: 12 },
+    ];
+
+    function renderSubscriptions() {
+      const grid = document.getElementById('sub-grid');
+      const sortVal = document.getElementById('sub-sort').value;
+      const total = subscriptions.reduce((s, sub) => s + sub.amount, 0);
+      document.getElementById('sub-total').textContent = '$' + total.toFixed(2) + '/mo';
+
+      const sorted = [...subscriptions];
+      switch (sortVal) {
+        case 'amount-desc': sorted.sort((a, b) => b.amount - a.amount); break;
+        case 'amount-asc':  sorted.sort((a, b) => a.amount - b.amount); break;
+        case 'date-asc':    sorted.sort((a, b) => a.dayOfMonth - b.dayOfMonth); break;
+        case 'date-desc':   sorted.sort((a, b) => b.dayOfMonth - a.dayOfMonth); break;
+      }
+
+      grid.innerHTML = sorted.map(sub => `
+        <div class="bg-base-100 border border-base-content/10 rounded-lg overflow-hidden hover:shadow-md transition-shadow relative min-h-[72px] flex items-center px-3.5 py-3">
+          <div class="absolute top-0 right-0 bg-neutral text-neutral-content text-[0.65rem] font-bold px-2 py-1 rounded-bl-lg tracking-wide">${ordinal(sub.dayOfMonth)}</div>
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="font-semibold text-sm leading-tight">${sub.name}</div>
+            <div class="font-bold text-sm whitespace-nowrap">$${sub.amount.toFixed(2)}<span class="text-[0.6rem] text-base-content/40 font-medium">/mo</span></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    render();
+    renderSubscriptions();
+  </script>
+</body>
+</html>

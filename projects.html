@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="lofi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altron — Projects</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
+    .sidebar-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .folder-card {
+      position: relative;
+      background: oklch(var(--b3));
+      border: 2px solid #000;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .folder-card::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      left: 22px;
+      width: 104px;
+      height: 20px;
+      background: oklch(var(--b3));
+      border: 2px solid #000;
+      border-bottom: none;
+    }
+    .folder-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+
+    .folder-list-enter { animation: folderIn 0.4s ease both; }
+    @keyframes folderIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #project-view { transition: opacity 0.3s ease; }
+
+    .folder-tab {
+      position: relative;
+      background: oklch(var(--b3));
+      border-top: 2px solid #000;
+    }
+    .folder-tab::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      left: 22px;
+      width: 104px;
+      height: 20px;
+      background: oklch(var(--b3));
+      border: 2px solid #000;
+      border-bottom: none;
+    }
+
+    .canvas-block { position: relative; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .canvas-block:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+    .block-actions { opacity: 0; transition: opacity 0.15s ease; position: absolute; top: 6px; right: 6px; }
+    .canvas-block:hover .block-actions { opacity: 1; }
+  </style>
+</head>
+<body class="font-sans bg-base-200">
+
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-base-300 flex flex-col border-r border-base-content/10 shrink-0">
+      <div class="p-5 border-b border-base-content/10">
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Altron
+        </h1>
+      </div>
+      <nav class="flex-1 p-3">
+        <ul class="menu gap-1">
+          <li><a class="nav-item" href="index.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>Work Tasks</a></li>
+          <li><a class="nav-item" href="bills.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Bills</a></li>
+          <li><a class="nav-item" href="spending.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>Spending</a></li>
+          <li><a class="nav-item" href="leisure.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Leisure</a></li>
+          <li><a class="nav-item" href="reader.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>Reader</a></li>
+          <li><a class="nav-item active font-medium" href="projects.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>Personal Projects</a></li>
+          <li><a class="nav-item" href="ideas.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>Ideas</a></li>
+          <li><a class="nav-item" href="braindump.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Brain Dump</a></li>
+        </ul>
+      </nav>
+      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">v0.1 prototype</div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <header class="bg-base-300/50 backdrop-blur border-b border-base-content/10 px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-2xl font-bold">Personal Projects</h2>
+          <p class="text-sm text-base-content/60 mt-0.5">Side projects, experiments &amp; builds</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="back-btn-area" style="display:none" class="flex gap-2">
+            <button onclick="editProjectMeta()" class="btn btn-sm btn-outline">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              Edit
+            </button>
+            <button onclick="deleteProject()" class="btn btn-sm btn-outline btn-error">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+            <button onclick="closeProject()" class="btn btn-sm btn-outline">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+              All Projects
+            </button>
+          </div>
+          <div id="add-project-area">
+            <button onclick="openProjectModal()" class="btn btn-sm btn-neutral">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              New Project
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Folder List View -->
+      <div id="folder-list-view" class="flex-1 overflow-auto">
+        <div id="folder-container" class="flex flex-col items-center py-12 gap-10"></div>
+      </div>
+
+      <!-- Project View -->
+      <div id="project-view" class="flex-1 flex flex-col overflow-hidden" style="display:none">
+        <!-- Add content toolbar -->
+        <div class="shrink-0 border-b border-base-content/10 px-6 py-2 flex items-center gap-2 bg-base-100">
+          <span class="text-xs font-semibold uppercase tracking-wide text-base-content/40 mr-2">Add</span>
+          <button onclick="addBlock('text')" class="btn btn-xs btn-ghost">Text</button>
+          <button onclick="addBlock('todo')" class="btn btn-xs btn-ghost">Task</button>
+          <button onclick="addBlock('image')" class="btn btn-xs btn-ghost">Image</button>
+          <button onclick="addBlock('video')" class="btn btn-xs btn-ghost">Video</button>
+          <button onclick="addBlock('link')" class="btn btn-xs btn-ghost">Link</button>
+        </div>
+        <div id="project-canvas" class="flex-1 overflow-auto p-6"></div>
+        <div id="project-tab" class="folder-tab shrink-0 px-8 py-5">
+          <h2 id="project-tab-name" class="text-2xl font-black uppercase tracking-tight"></h2>
+          <p id="project-tab-desc" class="text-xs text-base-content/50 mt-0.5"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Project Name/Desc Modal -->
+  <div id="project-modal" style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.45)" onclick="closeProjectModal()"></div>
+    <div class="bg-base-100 w-11/12 max-w-md shadow-2xl overflow-hidden" style="position:relative;z-index:10">
+      <div class="border-b border-base-content/10 px-6 py-4 flex items-center justify-between">
+        <h3 id="project-modal-title" class="font-bold text-lg"></h3>
+        <button onclick="closeProjectModal()" class="btn btn-sm btn-circle btn-ghost">✕</button>
+      </div>
+      <div class="p-6 flex flex-col gap-4">
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Name</label>
+          <input id="pm-name" type="text" class="input input-bordered w-full input-sm" placeholder="Project name..." />
+        </div>
+        <div>
+          <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Description</label>
+          <input id="pm-desc" type="text" class="input input-bordered w-full input-sm" placeholder="Short description..." />
+        </div>
+        <button id="pm-submit" class="btn btn-neutral btn-sm" onclick="saveProject()">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Block Add/Edit Modal -->
+  <div id="block-modal" style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.45)" onclick="closeBlockModal()"></div>
+    <div class="bg-base-100 w-11/12 max-w-md shadow-2xl overflow-hidden" style="position:relative;z-index:10">
+      <div class="border-b border-base-content/10 px-6 py-4 flex items-center justify-between">
+        <h3 id="block-modal-title" class="font-bold text-lg"></h3>
+        <button onclick="closeBlockModal()" class="btn btn-sm btn-circle btn-ghost">✕</button>
+      </div>
+      <div id="block-modal-body" class="p-6 flex flex-col gap-4"></div>
+    </div>
+  </div>
+
+  <script>
+    let projects = [
+      {
+        id: 1, name: 'Weather Station', desc: 'Raspberry Pi weather station with a web dashboard',
+        canvas: {
+          text: `This project is a custom weather station built on a Raspberry Pi 4. It reads temperature, humidity, barometric pressure, and wind speed from a BME280 sensor and an anemometer. Data is stored in a local SQLite database and visualized through a lightweight web dashboard built with Flask and Chart.js.\n\nThe goal is to have a self-hosted, always-on weather monitor for the backyard that I can check from my phone. Eventually I want to add air quality (PM2.5) and a camera module for timelapse sky captures.`,
+          todos: [
+            { task: 'Wire up BME280 sensor to Pi GPIO', status: 'done' },
+            { task: 'Set up SQLite schema for readings', status: 'done' },
+            { task: 'Build Flask API endpoints', status: 'in-progress' },
+            { task: 'Design dashboard layout in Chart.js', status: 'in-progress' },
+            { task: 'Add wind speed sensor (anemometer)', status: 'todo' },
+            { task: 'Deploy on local network with Nginx', status: 'todo' },
+          ],
+          images: [
+            'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=500&h=350&fit=crop',
+            'https://images.unsplash.com/photo-1518770660439-4636190af475?w=500&h=350&fit=crop',
+          ],
+          videos: ['https://www.youtube.com/embed/Pz4e1-MVpFE'],
+          links: [
+            { label: 'BME280 Datasheet', url: 'https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/' },
+            { label: 'Flask Quickstart', url: 'https://flask.palletsprojects.com/en/3.0.x/quickstart/' },
+            { label: 'Chart.js Docs', url: 'https://www.chartjs.org/docs/latest/' },
+          ],
+        },
+      },
+      {
+        id: 2, name: 'Recipe Scraper', desc: 'CLI tool that extracts recipes from any URL into markdown',
+        canvas: {
+          text: `Tired of scrolling through 2000 words of life story before getting to a recipe. This is a Python CLI tool that takes any recipe URL and extracts the structured data (ingredients, steps, cook time) using JSON-LD, Microdata, and fallback heuristics.\n\nOutputs clean markdown files. The plan is to eventually pipe these into a personal recipe book site generated with Astro.`,
+          todos: [
+            { task: 'Parse JSON-LD recipe schema', status: 'done' },
+            { task: 'Fallback to Microdata extraction', status: 'done' },
+            { task: 'Markdown output formatter', status: 'done' },
+            { task: 'Handle paginated recipe sites', status: 'in-progress' },
+            { task: 'Add nutritional info extraction', status: 'todo' },
+          ],
+          images: [
+            'https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=500&h=350&fit=crop',
+            'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=500&h=350&fit=crop',
+          ],
+          videos: ['https://www.youtube.com/embed/K2QBdEWfPgM'],
+          links: [
+            { label: 'Schema.org Recipe', url: 'https://schema.org/Recipe' },
+            { label: 'Astro Framework', url: 'https://astro.build/' },
+          ],
+        },
+      },
+      {
+        id: 3, name: 'Altron', desc: 'This dashboard — a hub for managing life and work',
+        canvas: {
+          text: `The meta-project. A personal operating system dashboard that consolidates work tasks, bills, leisure tracking, reading, project management, ideas, and brain dumps into a single clean interface.\n\nBuilt as a static HTML prototype with DaisyUI and Tailwind. No backend yet — the idea is to nail the UX first and then decide on persistence (maybe Supabase, maybe local-first with CRDTs).`,
+          todos: [
+            { task: 'Work Tasks page with kanban columns', status: 'done' },
+            { task: 'Bills page with stack visualization', status: 'done' },
+            { task: 'Leisure page with streaming-style layout', status: 'done' },
+            { task: 'Reader page with markdown articles', status: 'done' },
+            { task: 'Personal Projects page (this one!)', status: 'in-progress' },
+            { task: 'Ideas page', status: 'todo' },
+            { task: 'Brain Dump page', status: 'todo' },
+          ],
+          images: [
+            'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&h=350&fit=crop',
+            'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=500&h=350&fit=crop',
+          ],
+          videos: [],
+          links: [
+            { label: 'DaisyUI Components', url: 'https://daisyui.com/components/' },
+            { label: 'Tailwind CSS', url: 'https://tailwindcss.com/' },
+            { label: 'Supabase', url: 'https://supabase.com/' },
+          ],
+        },
+      },
+      {
+        id: 4, name: 'Vinyl Tracker', desc: 'App to catalog and rate my record collection',
+        canvas: {
+          text: `I've been collecting vinyl for a few years and Discogs is fine but I want something more personal. This is a web app where I can catalog records, rate them, add listening notes, and track what I paid vs current value.\n\nThinking React + Supabase for this. Maybe integrate with the Discogs API for auto-populating album metadata and cover art.`,
+          todos: [
+            { task: 'Design data model (albums, ratings, notes)', status: 'done' },
+            { task: 'Supabase project setup', status: 'done' },
+            { task: 'Discogs API integration for metadata', status: 'in-progress' },
+            { task: 'Album grid view with cover art', status: 'todo' },
+            { task: 'Detail page with rating and notes', status: 'todo' },
+          ],
+          images: [
+            'https://images.unsplash.com/photo-1483412033650-1015ddeb83d1?w=500&h=350&fit=crop',
+            'https://images.unsplash.com/photo-1539375665275-f9de415ef9ac?w=500&h=350&fit=crop',
+          ],
+          videos: ['https://www.youtube.com/embed/SxdOUGdseq4'],
+          links: [
+            { label: 'Discogs API', url: 'https://www.discogs.com/developers' },
+            { label: 'React Docs', url: 'https://react.dev/' },
+          ],
+        },
+      },
+    ];
+
+    let nextId = 5;
+    let activeProjectId = null;
+    let editingProjectId = null;
+    let blockEditCtx = null; // { type, index } for editing existing blocks
+
+    // --- Folder list ---
+
+    function renderFolders() {
+      const container = document.getElementById('folder-container');
+      container.innerHTML = '';
+      projects.forEach((project, i) => {
+        const folder = document.createElement('div');
+        folder.className = 'folder-card folder-list-enter';
+        folder.style.cssText = `width:520px;padding:72px 36px;animation-delay:${i * 0.08}s`;
+        folder.onclick = () => openProject(project.id);
+        folder.innerHTML = `
+          <h2 class="text-3xl font-black uppercase tracking-tight leading-none">${project.name}</h2>
+          <p class="text-sm text-base-content/50 mt-2">${project.desc}</p>
+        `;
+        container.appendChild(folder);
+      });
+    }
+
+    function openProject(id) {
+      activeProjectId = id;
+      const project = projects.find(p => p.id === id);
+      if (!project) return;
+      document.getElementById('folder-list-view').style.display = 'none';
+      document.getElementById('add-project-area').style.display = 'none';
+      document.getElementById('back-btn-area').style.display = 'flex';
+      document.getElementById('project-tab-name').textContent = project.name;
+      document.getElementById('project-tab-desc').textContent = project.desc;
+      renderCanvas(project);
+      const pv = document.getElementById('project-view');
+      pv.style.display = 'flex';
+      pv.style.opacity = '0';
+      requestAnimationFrame(() => { pv.style.opacity = '1'; });
+    }
+
+    function closeProject() {
+      const pv = document.getElementById('project-view');
+      pv.style.opacity = '0';
+      setTimeout(() => {
+        pv.style.display = 'none';
+        document.getElementById('back-btn-area').style.display = 'none';
+        document.getElementById('add-project-area').style.display = '';
+        document.getElementById('folder-list-view').style.display = '';
+        activeProjectId = null;
+        renderFolders();
+      }, 250);
+    }
+
+    // --- Project CRUD ---
+
+    function openProjectModal(editId) {
+      editingProjectId = editId || null;
+      const title = editId ? 'Edit Project' : 'New Project';
+      document.getElementById('project-modal-title').textContent = title;
+      document.getElementById('pm-submit').textContent = editId ? 'Save' : 'Create';
+      if (editId) {
+        const p = projects.find(x => x.id === editId);
+        document.getElementById('pm-name').value = p.name;
+        document.getElementById('pm-desc').value = p.desc;
+      } else {
+        document.getElementById('pm-name').value = '';
+        document.getElementById('pm-desc').value = '';
+      }
+      document.getElementById('project-modal').style.display = 'flex';
+    }
+    function closeProjectModal() { document.getElementById('project-modal').style.display = 'none'; editingProjectId = null; }
+
+    function saveProject() {
+      const name = document.getElementById('pm-name').value.trim();
+      if (!name) return;
+      const desc = document.getElementById('pm-desc').value.trim();
+      if (editingProjectId) {
+        const p = projects.find(x => x.id === editingProjectId);
+        p.name = name;
+        p.desc = desc;
+        document.getElementById('project-tab-name').textContent = name;
+        document.getElementById('project-tab-desc').textContent = desc;
+      } else {
+        projects.push({ id: nextId++, name, desc, canvas: { text: '', todos: [], images: [], videos: [], links: [] } });
+        renderFolders();
+      }
+      closeProjectModal();
+    }
+
+    function editProjectMeta() { openProjectModal(activeProjectId); }
+
+    function deleteProject() {
+      if (!activeProjectId || !confirm('Delete this project?')) return;
+      projects = projects.filter(p => p.id !== activeProjectId);
+      document.getElementById('project-view').style.display = 'none';
+      document.getElementById('back-btn-area').style.display = 'none';
+      document.getElementById('add-project-area').style.display = '';
+      document.getElementById('folder-list-view').style.display = '';
+      activeProjectId = null;
+      renderFolders();
+    }
+
+    // --- Canvas rendering ---
+
+    function getProject() { return projects.find(p => p.id === activeProjectId); }
+
+    function renderCanvas(project) {
+      const canvas = document.getElementById('project-canvas');
+      const c = project.canvas;
+
+      const statusColor = (s) => s === 'done' ? 'bg-base-content text-base-100' : s === 'in-progress' ? 'bg-base-300 text-base-content' : 'bg-base-200 text-base-content/50';
+      const statusLabel = (s) => s === 'done' ? 'Done' : s === 'in-progress' ? 'In Progress' : 'Todo';
+      const delBtn = (onclick) => `<div class="block-actions flex gap-1"><button onclick="${onclick}" class="btn btn-xs btn-ghost btn-circle"><svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>`;
+
+      let html = '<div class="flex gap-6 items-start">';
+
+      // Left column
+      html += '<div class="flex-1 min-w-0 flex flex-col gap-5">';
+
+      // Text
+      if (c.text) {
+        html += `<div class="canvas-block bg-base-100 border border-base-content/10 p-6 cursor-pointer" onclick="editTextBlock()">
+          ${delBtn('event.stopPropagation();removeText()')}
+          <div class="text-sm leading-relaxed text-base-content/75 whitespace-pre-line">${c.text}</div>
+        </div>`;
+      }
+
+      // Images
+      if (c.images.length) {
+        html += '<div class="flex gap-4 flex-wrap">';
+        c.images.forEach((src, i) => {
+          html += `<div class="canvas-block flex-1 min-w-[200px] bg-base-100 border border-base-content/10 overflow-hidden">
+            ${delBtn('event.stopPropagation();removeImage('+i+')')}
+            <img src="${src}" class="w-full h-52 object-cover" />
+          </div>`;
+        });
+        html += '</div>';
+      }
+
+      // Videos
+      c.videos.forEach((src, i) => {
+        html += `<div class="canvas-block bg-base-100 border border-base-content/10 overflow-hidden">
+          ${delBtn('removeVideo('+i+')')}
+          <iframe src="${src}" class="w-full" style="aspect-ratio:16/9;border:0" allowfullscreen></iframe>
+        </div>`;
+      });
+
+      // Links
+      if (c.links.length) {
+        html += '<div class="flex flex-wrap gap-3">';
+        c.links.forEach((link, i) => {
+          html += `<div class="canvas-block relative flex items-center gap-2 bg-base-100 border border-base-content/10 px-4 py-2.5 text-sm font-medium group">
+            ${delBtn('event.stopPropagation();removeLink('+i+')')}
+            <a href="${link.url}" target="_blank" class="flex items-center gap-2 hover:opacity-70">
+              <svg class="w-3.5 h-3.5 text-base-content/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              ${link.label}
+            </a>
+          </div>`;
+        });
+        html += '</div>';
+      }
+
+      html += '</div>';
+
+      // Right column — todos
+      html += '<div class="w-72 shrink-0 flex flex-col gap-3">';
+      html += '<div class="text-xs font-semibold uppercase tracking-wide text-base-content/40 mb-1">Tasks</div>';
+
+      c.todos.forEach((todo, i) => {
+        html += `<div class="canvas-block bg-base-100 border border-base-content/10 px-4 py-3 flex items-start gap-3">
+          ${delBtn('removeTodo('+i+')')}
+          <div class="shrink-0 mt-0.5 cursor-pointer" onclick="cycleTodo(${i})">
+            ${todo.status === 'done'
+              ? '<svg class="w-4 h-4 text-base-content" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+              : '<div class="w-4 h-4 border-2 border-base-content/20"></div>'
+            }
+          </div>
+          <div class="flex-1 min-w-0 cursor-pointer" onclick="editTodo(${i})">
+            <div class="text-sm ${todo.status === 'done' ? 'line-through text-base-content/40' : ''}">${todo.task}</div>
+          </div>
+          <span class="text-[0.6rem] font-bold uppercase tracking-wider px-1.5 py-0.5 shrink-0 cursor-pointer ${statusColor(todo.status)}" onclick="cycleTodo(${i})">${statusLabel(todo.status)}</span>
+        </div>`;
+      });
+
+      html += '</div></div>';
+      canvas.innerHTML = html;
+      canvas.scrollTop = 0;
+    }
+
+    function refresh() { const p = getProject(); if (p) renderCanvas(p); }
+
+    // --- Content block CRUD ---
+
+    function addBlock(type) {
+      blockEditCtx = { type, index: -1 };
+      const modal = document.getElementById('block-modal');
+      const title = document.getElementById('block-modal-title');
+      const body = document.getElementById('block-modal-body');
+
+      if (type === 'text') {
+        const p = getProject();
+        title.textContent = 'Add Text';
+        body.innerHTML = `<textarea id="bm-text" class="textarea textarea-bordered w-full" rows="6" placeholder="Write something...">${p.canvas.text || ''}</textarea>
+          <button class="btn btn-neutral btn-sm" onclick="saveBlock()">Save</button>`;
+      } else if (type === 'todo') {
+        title.textContent = 'Add Task';
+        body.innerHTML = `<input id="bm-task" type="text" class="input input-bordered w-full input-sm" placeholder="Task description..." />
+          <select id="bm-status" class="select select-bordered w-full select-sm"><option value="todo">Todo</option><option value="in-progress">In Progress</option><option value="done">Done</option></select>
+          <button class="btn btn-neutral btn-sm" onclick="saveBlock()">Add</button>`;
+      } else if (type === 'image') {
+        title.textContent = 'Add Image';
+        body.innerHTML = `<input id="bm-url" type="url" class="input input-bordered w-full input-sm" placeholder="Image URL..." />
+          <button class="btn btn-neutral btn-sm" onclick="saveBlock()">Add</button>`;
+      } else if (type === 'video') {
+        title.textContent = 'Add Video Embed';
+        body.innerHTML = `<input id="bm-url" type="url" class="input input-bordered w-full input-sm" placeholder="YouTube embed URL..." />
+          <button class="btn btn-neutral btn-sm" onclick="saveBlock()">Add</button>`;
+      } else if (type === 'link') {
+        title.textContent = 'Add Link';
+        body.innerHTML = `<input id="bm-label" type="text" class="input input-bordered w-full input-sm" placeholder="Label..." />
+          <input id="bm-url" type="url" class="input input-bordered w-full input-sm" placeholder="https://..." />
+          <button class="btn btn-neutral btn-sm" onclick="saveBlock()">Add</button>`;
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closeBlockModal() { document.getElementById('block-modal').style.display = 'none'; blockEditCtx = null; }
+
+    function saveBlock() {
+      const p = getProject();
+      if (!p || !blockEditCtx) return;
+      const t = blockEditCtx.type;
+
+      if (t === 'text') {
+        p.canvas.text = document.getElementById('bm-text').value.trim();
+      } else if (t === 'todo') {
+        const task = document.getElementById('bm-task').value.trim();
+        if (!task) return;
+        const status = document.getElementById('bm-status').value;
+        if (blockEditCtx.index >= 0) {
+          p.canvas.todos[blockEditCtx.index] = { task, status };
+        } else {
+          p.canvas.todos.push({ task, status });
+        }
+      } else if (t === 'image') {
+        const url = document.getElementById('bm-url').value.trim();
+        if (url) p.canvas.images.push(url);
+      } else if (t === 'video') {
+        const url = document.getElementById('bm-url').value.trim();
+        if (url) p.canvas.videos.push(url);
+      } else if (t === 'link') {
+        const label = document.getElementById('bm-label').value.trim();
+        const url = document.getElementById('bm-url').value.trim();
+        if (label && url) p.canvas.links.push({ label, url });
+      }
+      closeBlockModal();
+      refresh();
+    }
+
+    function editTextBlock() {
+      blockEditCtx = { type: 'text', index: 0 };
+      const p = getProject();
+      const modal = document.getElementById('block-modal');
+      document.getElementById('block-modal-title').textContent = 'Edit Text';
+      document.getElementById('block-modal-body').innerHTML = `<textarea id="bm-text" class="textarea textarea-bordered w-full" rows="8">${p.canvas.text}</textarea>
+        <button class="btn btn-neutral btn-sm" onclick="saveBlock()">Save</button>`;
+      modal.style.display = 'flex';
+    }
+
+    function editTodo(i) {
+      const p = getProject();
+      const todo = p.canvas.todos[i];
+      blockEditCtx = { type: 'todo', index: i };
+      const modal = document.getElementById('block-modal');
+      document.getElementById('block-modal-title').textContent = 'Edit Task';
+      document.getElementById('block-modal-body').innerHTML = `<input id="bm-task" type="text" class="input input-bordered w-full input-sm" value="${todo.task}" />
+        <select id="bm-status" class="select select-bordered w-full select-sm">
+          <option value="todo" ${todo.status==='todo'?'selected':''}>Todo</option>
+          <option value="in-progress" ${todo.status==='in-progress'?'selected':''}>In Progress</option>
+          <option value="done" ${todo.status==='done'?'selected':''}>Done</option>
+        </select>
+        <button class="btn btn-neutral btn-sm" onclick="saveBlock()">Save</button>`;
+      modal.style.display = 'flex';
+    }
+
+    function cycleTodo(i) {
+      const p = getProject();
+      const t = p.canvas.todos[i];
+      t.status = t.status === 'todo' ? 'in-progress' : t.status === 'in-progress' ? 'done' : 'todo';
+      refresh();
+    }
+
+    function removeText() { const p = getProject(); p.canvas.text = ''; refresh(); }
+    function removeImage(i) { getProject().canvas.images.splice(i, 1); refresh(); }
+    function removeVideo(i) { getProject().canvas.videos.splice(i, 1); refresh(); }
+    function removeLink(i) { getProject().canvas.links.splice(i, 1); refresh(); }
+    function removeTodo(i) { getProject().canvas.todos.splice(i, 1); refresh(); }
+
+    renderFolders();
+  </script>
+</body>
+</html>

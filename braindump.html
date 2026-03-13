@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="lofi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altron — Brain Dump</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/themes.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme/lofi.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Inter', sans-serif;
+    }
+  </style>
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+    .nav-item { transition: background-color 0.15s ease, color 0.15s ease; }
+    .sidebar-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+    #canvas-area {
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background-color: #f0f0f0;
+    }
+    #canvas-area.panning { cursor: grabbing; }
+
+    #canvas-surface {
+      position: absolute;
+      top: 0; left: 0;
+      width: 6000px; height: 6000px;
+      transform-origin: 0 0;
+      background-image: radial-gradient(circle, rgba(0,0,0,0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    #zoom-controls {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dump-card {
+      position: absolute;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      cursor: grab;
+      user-select: none;
+      transition: box-shadow 0.15s ease;
+    }
+    .dump-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+    .dump-card.dragging {
+      cursor: grabbing;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.18) !important;
+      z-index: 100;
+      opacity: 0.92;
+    }
+
+    .dump-edit-btn {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      position: absolute;
+      top: 6px;
+      right: 6px;
+    }
+    .dump-card:hover .dump-edit-btn { opacity: 1; }
+
+    .headline-node {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: rgba(0,0,0,0.7);
+      white-space: nowrap;
+    }
+    .headline-node.dragging { cursor: grabbing; opacity: 0.7; z-index: 100; }
+    .headline-edit-btn {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      position: absolute;
+      top: 50%;
+      right: -32px;
+      transform: translateY(-50%);
+    }
+    .headline-node:hover .headline-edit-btn { opacity: 1; }
+
+    .color-amber  { background-color: #fef3c7; }
+    .color-pink   { background-color: #fce7f3; }
+    .color-blue   { background-color: #dbeafe; }
+    .color-green  { background-color: #d1fae5; }
+    .color-purple { background-color: #ede9fe; }
+  </style>
+</head>
+<body class="font-sans bg-base-200">
+
+  <div class="flex h-screen overflow-hidden">
+    <aside class="w-64 bg-base-300 flex flex-col border-r border-base-content/10 shrink-0">
+      <div class="p-5 border-b border-base-content/10">
+        <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          Altron
+        </h1>
+      </div>
+      <nav class="flex-1 p-3">
+        <ul class="menu gap-1">
+          <li><a class="nav-item" href="index.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>Work Tasks</a></li>
+          <li><a class="nav-item" href="bills.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Bills</a></li>
+          <li><a class="nav-item" href="spending.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>Spending</a></li>
+          <li><a class="nav-item" href="leisure.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Leisure</a></li>
+          <li><a class="nav-item" href="reader.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>Reader</a></li>
+          <li><a class="nav-item" href="projects.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>Personal Projects</a></li>
+          <li><a class="nav-item" href="ideas.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>Ideas</a></li>
+          <li><a class="nav-item active font-medium" href="braindump.html"><svg class="sidebar-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>Brain Dump</a></li>
+        </ul>
+      </nav>
+      <div class="p-4 border-t border-base-content/10 text-xs text-base-content/50">v0.1 prototype</div>
+    </aside>
+
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <header class="bg-base-300/50 backdrop-blur border-b border-base-content/10 px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-2xl font-bold">Brain Dump</h2>
+          <p class="text-sm text-base-content/60 mt-0.5">Quick thoughts and unprocessed notes</p>
+        </div>
+      </header>
+
+      <div id="canvas-area" class="flex-1">
+        <div id="canvas-surface"></div>
+
+        <div id="zoom-controls">
+          <button onclick="zoomOut()" class="btn btn-xs btn-square bg-base-100/90 backdrop-blur border border-base-content/10 hover:bg-base-200 text-base-content/70 font-bold text-sm leading-none">−</button>
+          <span id="zoom-display" class="text-xs font-mono text-base-content/50 bg-base-100/90 backdrop-blur border border-base-content/10 px-2.5 py-1 rounded select-none min-w-[3.5rem] text-center">100%</span>
+          <button onclick="zoomIn()" class="btn btn-xs btn-square bg-base-100/90 backdrop-blur border border-base-content/10 hover:bg-base-200 text-base-content/70 font-bold text-sm leading-none">+</button>
+        </div>
+
+        <!-- FAB Speed Dial -->
+        <div class="fab" style="z-index:30;">
+          <div tabindex="0" role="button" class="btn btn-lg btn-circle btn-neutral">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+          </div>
+          <div class="tooltip tooltip-left" data-tip="Text Note">
+            <button class="btn btn-lg btn-circle" onclick="openModal('text')">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            </button>
+          </div>
+          <div class="tooltip tooltip-left" data-tip="Checklist">
+            <button class="btn btn-lg btn-circle" onclick="openModal('checklist')">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </button>
+          </div>
+          <div class="tooltip tooltip-left" data-tip="Image">
+            <button class="btn btn-lg btn-circle" onclick="openModal('image')">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+            </button>
+          </div>
+          <div class="tooltip tooltip-left" data-tip="Link">
+            <button class="btn btn-lg btn-circle" onclick="openModal('link')">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+            </button>
+          </div>
+          <div class="tooltip tooltip-left" data-tip="YouTube Video">
+            <button class="btn btn-lg btn-circle" onclick="openModal('youtube')">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg>
+            </button>
+          </div>
+          <div class="tooltip tooltip-left" data-tip="Headline">
+            <button class="btn btn-lg btn-circle" onclick="openModal('headline')">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h8"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Unified Modal -->
+  <div id="note-modal" style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,0.45)" onclick="closeModal()"></div>
+    <div class="bg-base-100 w-11/12 max-w-lg shadow-2xl overflow-hidden rounded-xl" style="position:relative;z-index:10">
+      <div class="border-b border-base-content/10 px-6 py-4 flex items-center justify-between">
+        <h3 id="modal-heading" class="font-bold text-lg"></h3>
+        <button onclick="closeModal()" class="btn btn-sm btn-circle btn-ghost">✕</button>
+      </div>
+      <div class="p-6 flex flex-col gap-4">
+
+        <!-- Text Note fields -->
+        <div id="fields-text" style="display:none">
+          <div class="mb-3">
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Title</label>
+            <input id="f-text-title" type="text" class="input input-bordered w-full input-sm" placeholder="Note title..." />
+          </div>
+          <div>
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Content</label>
+            <textarea id="f-text-body" class="textarea textarea-bordered w-full" rows="5" placeholder="Write your thoughts..."></textarea>
+          </div>
+        </div>
+
+        <!-- Checklist fields -->
+        <div id="fields-checklist" style="display:none">
+          <div class="mb-3">
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Title</label>
+            <input id="f-check-title" type="text" class="input input-bordered w-full input-sm" placeholder="Checklist title..." />
+          </div>
+          <div>
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Items (one per line)</label>
+            <textarea id="f-check-items" class="textarea textarea-bordered w-full" rows="5" placeholder="Buy groceries&#10;Call dentist&#10;Read chapter 5"></textarea>
+          </div>
+        </div>
+
+        <!-- Image fields -->
+        <div id="fields-image" style="display:none">
+          <div class="mb-3">
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Image</label>
+            <div class="flex gap-2">
+              <input id="f-img-url" type="url" class="input input-bordered flex-1 input-sm" placeholder="Paste image URL..." />
+              <label class="btn btn-sm btn-outline cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                Upload
+                <input id="f-img-file" type="file" accept="image/*" class="hidden" onchange="handleFileUpload(event)" />
+              </label>
+            </div>
+          </div>
+          <div id="f-img-preview-wrap" style="display:none" class="flex justify-center mb-3">
+            <img id="f-img-preview" class="max-h-40 rounded-lg border border-base-content/10" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Caption</label>
+            <input id="f-img-caption" type="text" class="input input-bordered w-full input-sm" placeholder="Optional caption..." />
+          </div>
+        </div>
+
+        <!-- Link fields -->
+        <div id="fields-link" style="display:none">
+          <div class="mb-3">
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">URL</label>
+            <input id="f-link-url" type="url" class="input input-bordered w-full input-sm" placeholder="https://..." />
+          </div>
+          <div class="mb-3">
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Title</label>
+            <input id="f-link-title" type="text" class="input input-bordered w-full input-sm" placeholder="Page title..." />
+          </div>
+          <div>
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Description</label>
+            <textarea id="f-link-desc" class="textarea textarea-bordered w-full" rows="2" placeholder="Optional description..."></textarea>
+          </div>
+        </div>
+
+        <!-- YouTube fields -->
+        <div id="fields-youtube" style="display:none">
+          <div>
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">YouTube URL</label>
+            <input id="f-yt-url" type="url" class="input input-bordered w-full input-sm" placeholder="https://youtube.com/watch?v=..." />
+          </div>
+        </div>
+
+        <!-- Headline fields -->
+        <div id="fields-headline" style="display:none">
+          <div>
+            <label class="text-xs font-semibold uppercase tracking-wide text-base-content/50 mb-1 block">Headline Text</label>
+            <input id="f-headline-text" type="text" class="input input-bordered w-full input-sm" placeholder="Section title..." />
+          </div>
+        </div>
+
+        <!-- Color picker (not for headlines) -->
+        <div id="color-picker" class="flex items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wide text-base-content/50">Color</span>
+          <button type="button" onclick="pickColor('amber')"  class="w-6 h-6 rounded-full bg-amber-200 border-2 border-transparent hover:border-base-content/40 color-dot" data-color="amber"></button>
+          <button type="button" onclick="pickColor('pink')"   class="w-6 h-6 rounded-full bg-pink-200 border-2 border-transparent hover:border-base-content/40 color-dot" data-color="pink"></button>
+          <button type="button" onclick="pickColor('blue')"   class="w-6 h-6 rounded-full bg-blue-200 border-2 border-transparent hover:border-base-content/40 color-dot" data-color="blue"></button>
+          <button type="button" onclick="pickColor('green')"  class="w-6 h-6 rounded-full bg-green-200 border-2 border-transparent hover:border-base-content/40 color-dot" data-color="green"></button>
+          <button type="button" onclick="pickColor('purple')" class="w-6 h-6 rounded-full bg-purple-200 border-2 border-transparent hover:border-base-content/40 color-dot" data-color="purple"></button>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button class="btn btn-neutral btn-sm flex-1" onclick="saveNote()">Save</button>
+          <button id="modal-delete-btn" class="btn btn-sm btn-outline btn-error" onclick="deleteNote()" style="display:none">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = ['amber','pink','blue','green','purple'];
+    function randomColor() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
+
+    let notes = [
+      { id: 1, type: 'text', title: 'App architecture thoughts', body: 'Consider moving to a micro-frontend approach. Each team owns a slice of the UI. Shared design system via npm package.', color: 'amber', x: 180, y: 120 },
+      { id: 2, type: 'checklist', title: 'Weekend errands', items: [{text:'Groceries',done:true},{text:'Pick up dry cleaning',done:false},{text:'Return library books',done:false},{text:'Oil change',done:true}], color: 'pink', x: 520, y: 100 },
+      { id: 3, type: 'text', title: 'Book recommendation', body: 'Someone at lunch mentioned "Designing Data-Intensive Applications" by Martin Kleppmann. Supposed to be great for understanding distributed systems.', color: 'blue', x: 200, y: 400 },
+      { id: 4, type: 'image', url: 'https://picsum.photos/seed/whiteboard/400/300', caption: 'Whiteboard sketch from standup', color: 'green', x: 850, y: 120 },
+      { id: 5, type: 'link', url: 'https://every-layout.dev', title: 'Every Layout', description: 'Relearn CSS layout — composable, resilient patterns.', color: 'purple', x: 540, y: 380 },
+      { id: 6, type: 'youtube', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', color: 'amber', x: 880, y: 420 },
+      { id: 7, type: 'headline', text: 'Work Stuff', x: 140, y: 50 },
+      { id: 8, type: 'headline', text: 'Personal', x: 140, y: 330 },
+      { id: 9, type: 'checklist', title: 'Blog post outline', items: [{text:'Intro hook',done:true},{text:'Problem statement',done:true},{text:'Solution walkthrough',done:false},{text:'Code examples',done:false},{text:'Conclusion + CTA',done:false}], color: 'green', x: 530, y: 560 },
+      { id: 10, type: 'link', url: 'https://github.com/features/copilot', title: 'GitHub Copilot', description: 'AI pair programming tool — try it on the side project?', color: 'blue', x: 180, y: 560 },
+    ];
+
+    let nextId = 11;
+    let editingId = null;
+    let editingType = null;
+    let selectedColor = 'amber';
+    let dragState = null;
+    let didDrag = false;
+    let panState = null;
+    let panX = 0, panY = 0;
+    let zoom = 1;
+    const ZOOM_MIN = 0.3, ZOOM_MAX = 2;
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    function applyTransform() {
+      $('#canvas-surface').style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      $('#zoom-display').textContent = Math.round(zoom * 100) + '%';
+    }
+
+    function getYouTubeId(url) {
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function activateYT(overlay, vid) {
+      if (didDrag) return;
+      const container = overlay.parentElement;
+      container.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid}?autoplay=1" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="autoplay;encrypted-media" allowfullscreen></iframe>`;
+    }
+
+    function escHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    // --- Rendering ---
+
+    function renderCards() {
+      const surface = $('#canvas-surface');
+      $$('.dump-card, .headline-node').forEach(c => c.remove());
+
+      notes.forEach(note => {
+        if (note.type === 'headline') {
+          renderHeadline(surface, note);
+        } else {
+          renderStickyCard(surface, note);
+        }
+      });
+    }
+
+    function renderHeadline(surface, note) {
+      const el = document.createElement('div');
+      el.className = 'headline-node';
+      el.dataset.id = note.id;
+      el.style.left = note.x + 'px';
+      el.style.top = note.y + 'px';
+      el.innerHTML = `
+        <span>${escHtml(note.text)}</span>
+        <button class="headline-edit-btn btn btn-xs btn-ghost btn-circle" onclick="event.stopPropagation();openEdit(${note.id})">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+        </button>
+      `;
+      el.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        didDrag = false;
+        dragState = { id: note.id, startX: e.clientX, startY: e.clientY, origX: note.x, origY: note.y };
+        el.classList.add('dragging');
+      });
+      surface.appendChild(el);
+    }
+
+    function renderStickyCard(surface, note) {
+      const card = document.createElement('div');
+      card.className = `dump-card color-${note.color}`;
+      card.dataset.id = note.id;
+      card.style.left = note.x + 'px';
+      card.style.top = note.y + 'px';
+
+      let inner = '';
+      switch (note.type) {
+        case 'text':
+          card.style.width = '240px';
+          inner = `
+            <div class="px-4 pt-3 pb-1 font-bold text-sm">${escHtml(note.title)}</div>
+            <div class="px-4 pb-3 text-xs leading-relaxed text-base-content/70 whitespace-pre-wrap">${escHtml(note.body)}</div>
+          `;
+          break;
+        case 'checklist':
+          card.style.width = '240px';
+          inner = `<div class="px-4 pt-3 pb-1 font-bold text-sm">${escHtml(note.title)}</div><div class="px-3 pb-3 flex flex-col gap-1">`;
+          note.items.forEach((item, idx) => {
+            inner += `
+              <label class="flex items-start gap-2 cursor-pointer text-xs leading-relaxed">
+                <input type="checkbox" class="checkbox checkbox-xs mt-0.5" ${item.done ? 'checked' : ''} onchange="toggleCheck(${note.id},${idx},this.checked)" />
+                <span class="${item.done ? 'line-through text-base-content/40' : 'text-base-content/70'}">${escHtml(item.text)}</span>
+              </label>
+            `;
+          });
+          inner += '</div>';
+          break;
+        case 'image':
+          card.style.width = '260px';
+          card.style.overflow = 'hidden';
+          inner = `<img src="${escHtml(note.url)}" draggable="false" style="width:100%;display:block;pointer-events:none;border-radius:6px 6px 0 0;" onerror="this.style.display='none'" />`;
+          if (note.caption) {
+            inner += `<div class="px-3 py-2 text-xs text-base-content/60">${escHtml(note.caption)}</div>`;
+          }
+          break;
+        case 'link':
+          card.style.width = '260px';
+          inner = `
+            <div class="px-4 pt-3 pb-1 flex items-center gap-2">
+              <svg class="w-4 h-4 text-base-content/40 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+              <a href="${escHtml(note.url)}" target="_blank" rel="noopener" class="font-bold text-sm hover:underline truncate" onclick="event.stopPropagation()">${escHtml(note.title || note.url)}</a>
+            </div>
+            ${note.description ? `<div class="px-4 pb-2 text-xs text-base-content/60">${escHtml(note.description)}</div>` : ''}
+            <div class="px-4 pb-3 text-[0.65rem] text-base-content/30 truncate">${escHtml(note.url)}</div>
+          `;
+          break;
+        case 'youtube':
+          card.style.width = '320px';
+          card.style.overflow = 'hidden';
+          const vid = getYouTubeId(note.url);
+          if (vid) {
+            inner = `
+              <div class="yt-container" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:6px 6px 0 0;background:#000;">
+                <img src="https://img.youtube.com/vi/${vid}/hqdefault.jpg" style="position:absolute;top:50%;left:0;width:100%;transform:translateY(-50%);pointer-events:none;" />
+                <div class="yt-play-btn" onclick="event.stopPropagation();activateYT(this,'${vid}')" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(0,0,0,0.15);transition:background 0.15s;">
+                  <svg width="56" height="56" viewBox="0 0 68 48" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3))"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="red"/><path d="M45 24L27 14v20" fill="white"/></svg>
+                </div>
+              </div>`;
+          } else {
+            inner = `<div class="px-4 py-6 text-xs text-error text-center">Invalid YouTube URL</div>`;
+          }
+          break;
+      }
+
+      inner += `
+        <button class="dump-edit-btn btn btn-xs btn-ghost btn-circle" onclick="event.stopPropagation();openEdit(${note.id})">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+        </button>
+      `;
+
+      card.innerHTML = inner;
+
+      card.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button') || e.target.closest('a') || e.target.closest('input') || e.target.closest('iframe') || e.target.closest('label')) return;
+        e.preventDefault();
+        didDrag = false;
+        dragState = { id: note.id, startX: e.clientX, startY: e.clientY, origX: note.x, origY: note.y };
+        card.classList.add('dragging');
+      });
+
+      surface.appendChild(card);
+    }
+
+    // --- Toggle Checklist ---
+
+    function toggleCheck(noteId, itemIdx, checked) {
+      const note = notes.find(n => n.id === noteId);
+      if (!note) return;
+      note.items[itemIdx].done = checked;
+      renderCards();
+    }
+
+    // --- Drag / Pan / Zoom ---
+
+    document.addEventListener('mousemove', (e) => {
+      if (dragState) {
+        const dx = (e.clientX - dragState.startX) / zoom;
+        const dy = (e.clientY - dragState.startY) / zoom;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) didDrag = true;
+        const note = notes.find(n => n.id === dragState.id);
+        note.x = dragState.origX + dx;
+        note.y = dragState.origY + dy;
+        const el = document.querySelector(`[data-id="${dragState.id}"]`);
+        if (el) { el.style.left = note.x + 'px'; el.style.top = note.y + 'px'; }
+        return;
+      }
+      if (panState) {
+        panX = panState.origPanX + (e.clientX - panState.startX);
+        panY = panState.origPanY + (e.clientY - panState.startY);
+        applyTransform();
+      }
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (dragState) {
+        const el = document.querySelector(`[data-id="${dragState.id}"]`);
+        if (el) el.classList.remove('dragging');
+        dragState = null;
+      }
+      if (panState) {
+        $('#canvas-area').classList.remove('panning');
+        panState = null;
+      }
+    });
+
+    $('#canvas-area').addEventListener('mousedown', (e) => {
+      if (e.target.closest('.dump-card') || e.target.closest('.headline-node') || e.target.closest('button') || e.target.closest('a') || e.target.closest('input') || e.target.closest('iframe') || e.target.closest('label') || e.target.closest('.fab') || e.target.closest('#zoom-controls')) return;
+      panState = { startX: e.clientX, startY: e.clientY, origPanX: panX, origPanY: panY };
+      $('#canvas-area').classList.add('panning');
+    });
+
+    $('#canvas-area').addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const area = $('#canvas-area').getBoundingClientRect();
+      const mx = e.clientX - area.left;
+      const my = e.clientY - area.top;
+      const oldZoom = zoom;
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoom * delta));
+      panX = mx - (mx - panX) * (zoom / oldZoom);
+      panY = my - (my - panY) * (zoom / oldZoom);
+      applyTransform();
+    }, { passive: false });
+
+    function zoomIn() {
+      const area = $('#canvas-area').getBoundingClientRect();
+      const cx = area.width / 2, cy = area.height / 2;
+      const oldZoom = zoom;
+      zoom = Math.min(ZOOM_MAX, zoom * 1.2);
+      panX = cx - (cx - panX) * (zoom / oldZoom);
+      panY = cy - (cy - panY) * (zoom / oldZoom);
+      applyTransform();
+    }
+
+    function zoomOut() {
+      const area = $('#canvas-area').getBoundingClientRect();
+      const cx = area.width / 2, cy = area.height / 2;
+      const oldZoom = zoom;
+      zoom = Math.max(ZOOM_MIN, zoom / 1.2);
+      panX = cx - (cx - panX) * (zoom / oldZoom);
+      panY = cy - (cy - panY) * (zoom / oldZoom);
+      applyTransform();
+    }
+
+    // --- Modal / CRUD ---
+
+    function spawnPos() {
+      const x = (-panX + $('#canvas-area').clientWidth / 2) / zoom - 120 + (Math.random() - 0.5) * 200;
+      const y = (-panY + $('#canvas-area').clientHeight / 2) / zoom - 60 + (Math.random() - 0.5) * 200;
+      return { x: Math.round(x), y: Math.round(y) };
+    }
+
+    function pickColor(c) {
+      selectedColor = c;
+      $$('.color-dot').forEach(d => {
+        d.classList.toggle('border-base-content/80', d.dataset.color === c);
+        d.classList.toggle('border-transparent', d.dataset.color !== c);
+      });
+    }
+
+    function showFields(type) {
+      ['text','checklist','image','link','youtube','headline'].forEach(t => {
+        const el = $(`#fields-${t}`);
+        if (el) el.style.display = t === type ? '' : 'none';
+      });
+      $('#color-picker').style.display = type === 'headline' ? 'none' : '';
+    }
+
+    function openModal(type) {
+      editingId = null;
+      editingType = type;
+      selectedColor = randomColor();
+      $('#modal-heading').textContent = 'New ' + typeLabel(type);
+      showFields(type);
+      clearFields();
+      pickColor(selectedColor);
+      $('#modal-delete-btn').style.display = 'none';
+      $('#note-modal').style.display = 'flex';
+    }
+
+    function openEdit(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+      editingId = id;
+      editingType = note.type;
+      $('#modal-heading').textContent = 'Edit ' + typeLabel(note.type);
+      showFields(note.type);
+      clearFields();
+      populateFields(note);
+      if (note.color) pickColor(note.color);
+      $('#modal-delete-btn').style.display = '';
+      $('#note-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      $('#note-modal').style.display = 'none';
+      editingId = null;
+      editingType = null;
+    }
+
+    function typeLabel(t) {
+      return { text:'Text Note', checklist:'Checklist', image:'Image', link:'Link', youtube:'YouTube Video', headline:'Headline' }[t] || t;
+    }
+
+    function clearFields() {
+      $('#f-text-title').value = '';
+      $('#f-text-body').value = '';
+      $('#f-check-title').value = '';
+      $('#f-check-items').value = '';
+      $('#f-img-url').value = '';
+      $('#f-img-caption').value = '';
+      $('#f-img-preview-wrap').style.display = 'none';
+      $('#f-link-url').value = '';
+      $('#f-link-title').value = '';
+      $('#f-link-desc').value = '';
+      $('#f-yt-url').value = '';
+      $('#f-headline-text').value = '';
+    }
+
+    function populateFields(note) {
+      switch (note.type) {
+        case 'text':
+          $('#f-text-title').value = note.title || '';
+          $('#f-text-body').value = note.body || '';
+          break;
+        case 'checklist':
+          $('#f-check-title').value = note.title || '';
+          $('#f-check-items').value = (note.items || []).map(i => i.text).join('\n');
+          break;
+        case 'image':
+          $('#f-img-url').value = note.url || '';
+          $('#f-img-caption').value = note.caption || '';
+          if (note.url) {
+            $('#f-img-preview').src = note.url;
+            $('#f-img-preview-wrap').style.display = 'flex';
+          }
+          break;
+        case 'link':
+          $('#f-link-url').value = note.url || '';
+          $('#f-link-title').value = note.title || '';
+          $('#f-link-desc').value = note.description || '';
+          break;
+        case 'youtube':
+          $('#f-yt-url').value = note.url || '';
+          break;
+        case 'headline':
+          $('#f-headline-text').value = note.text || '';
+          break;
+      }
+    }
+
+    function saveNote() {
+      let data = {};
+      switch (editingType) {
+        case 'text': {
+          const title = $('#f-text-title').value.trim();
+          const body = $('#f-text-body').value.trim();
+          if (!title && !body) return;
+          data = { type: 'text', title: title || 'Untitled', body, color: selectedColor };
+          break;
+        }
+        case 'checklist': {
+          const title = $('#f-check-title').value.trim();
+          const raw = $('#f-check-items').value.trim();
+          if (!title && !raw) return;
+          const lines = raw.split('\n').filter(l => l.trim());
+          let existingItems = editingId ? (notes.find(n => n.id === editingId)?.items || []) : [];
+          const items = lines.map((text, i) => ({ text: text.trim(), done: existingItems[i]?.text === text.trim() ? existingItems[i].done : false }));
+          data = { type: 'checklist', title: title || 'Untitled', items, color: selectedColor };
+          break;
+        }
+        case 'image': {
+          const url = $('#f-img-url').value.trim();
+          if (!url) return;
+          data = { type: 'image', url, caption: $('#f-img-caption').value.trim(), color: selectedColor };
+          break;
+        }
+        case 'link': {
+          const url = $('#f-link-url').value.trim();
+          if (!url) return;
+          data = { type: 'link', url, title: $('#f-link-title').value.trim(), description: $('#f-link-desc').value.trim(), color: selectedColor };
+          break;
+        }
+        case 'youtube': {
+          const url = $('#f-yt-url').value.trim();
+          if (!url) return;
+          data = { type: 'youtube', url, color: selectedColor };
+          break;
+        }
+        case 'headline': {
+          const text = $('#f-headline-text').value.trim();
+          if (!text) return;
+          data = { type: 'headline', text };
+          break;
+        }
+        default: return;
+      }
+
+      if (editingId) {
+        const note = notes.find(n => n.id === editingId);
+        Object.assign(note, data);
+      } else {
+        const pos = spawnPos();
+        notes.push({ id: nextId++, ...data, x: pos.x, y: pos.y });
+      }
+      closeModal();
+      renderCards();
+    }
+
+    function deleteNote() {
+      if (!editingId) return;
+      notes = notes.filter(n => n.id !== editingId);
+      closeModal();
+      renderCards();
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        $('#f-img-url').value = ev.target.result;
+        $('#f-img-preview').src = ev.target.result;
+        $('#f-img-preview-wrap').style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    $('#f-img-url').addEventListener('input', function() {
+      const url = this.value.trim();
+      const prev = $('#f-img-preview');
+      if (url && !url.startsWith('data:')) {
+        prev.onload = () => { $('#f-img-preview-wrap').style.display = 'flex'; };
+        prev.onerror = () => { $('#f-img-preview-wrap').style.display = 'none'; };
+        prev.src = url;
+      } else if (!url) {
+        $('#f-img-preview-wrap').style.display = 'none';
+      }
+    });
+
+    applyTransform();
+    renderCards();
+  </script>
+</body>
+</html>
